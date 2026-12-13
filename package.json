@@ -1,7 +1,7 @@
 {
   "name": "homebridge-unifi-protect-alarm",
   "displayName": "UniFi Protect Alarm",
-  "version": "0.4.0-beta.3",
+  "version": "0.4.0-beta.4",
   "description": "Expose the UniFi Protect alarm (Alarm Security / arm profiles) and SuperLink accessories to HomeKit as a native security system.",
   "license": "MIT",
   "author": "Antonio Freitas (https://github.com/Mangadonf)",
