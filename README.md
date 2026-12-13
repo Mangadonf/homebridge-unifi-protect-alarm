@@ -4,7 +4,6 @@
 
 # Homebridge UniFi Protect Alarm
 
-[![Downloads](https://img.shields.io/npm/dt/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&color=0559C9&logo=homebridge&logoColor=white&label=downloads)](https://www.npmjs.com/package/homebridge-unifi-protect-alarm)
 [![Latest version](https://img.shields.io/npm/v/homebridge-unifi-protect-alarm/latest?style=for-the-badge&labelColor=555&color=0559C9&logo=npm&logoColor=white&label=latest%20version)](https://www.npmjs.com/package/homebridge-unifi-protect-alarm)
 [![CI](https://img.shields.io/github/actions/workflow/status/Mangadonf/homebridge-unifi-protect-alarm/ci.yml?branch=main&style=for-the-badge&labelColor=555&logo=githubactions&logoColor=white&label=CI)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&color=0559C9&label=license)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/LICENSE)
@@ -383,7 +382,7 @@ Pull requests are welcome. Please include tests for behaviour changes.
 **Releasing (maintainer):**
 1. Bump `version` in `package.json` and update `CHANGELOG.md`.
 2. Create a GitHub release with a `v<version>` tag; mark versions such as `1.0.0-beta.2` as pre-releases.
-3. Approve the run in the `npm` environment. The **Publish** workflow checks the tag, runs the tests and **stages** the package on npm under the `latest` tag, pre-releases included.
+3. Approve the run in the `npm` environment. The **Publish** workflow checks the tag, runs the tests and **stages** the package on npm under the `latest` tag, or the `beta` tag for a pre-release.
 4. After npm's automated malware scan, approve the staged version with 2FA on npmjs.com (or `npm stage approve`).
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.

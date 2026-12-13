@@ -68,10 +68,23 @@ jobs:
       - run: npm audit signatures
       - run: npm audit --omit=dev --audit-level=low
       - run: npm test
-      # Every release, pre-releases included, goes to the "latest" tag: the newest
-      # published version is the one npm shows and installs by default.
-      - name: Stage for publishing (tag "latest")
-        run: npm stage publish --provenance --access public --tag latest
+      # Stable versions go to the "latest" tag, pre-releases (1.2.3-beta.4) to "beta".
+      # The GitHub pre-release flag must agree with the version.
+      - name: Stage for publishing (tag "latest" or "beta")
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-*) DIST_TAG=beta; EXPECTED=true ;;
+            *) DIST_TAG=latest; EXPECTED=false ;;
+          esac
+          if [ "$PRERELEASE" != "$EXPECTED" ]; then
+            echo "::error::Version $VERSION needs the GitHub pre-release flag set to $EXPECTED"
+            exit 1
+          fi
+          echo "Staging $VERSION under the \"$DIST_TAG\" tag"
+          npm stage publish --provenance --access public --tag "$DIST_TAG"
 
   # Attaches the package tarball to the GitHub release, with a signed SLSA build
   # provenance (Sigstore, GitHub attestation) so it can be verified offline:
