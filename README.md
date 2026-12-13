@@ -241,7 +241,7 @@ Full example:
 ## Using it in Apple Home
 
 - **Arm or disarm:** tap the security system tile, or ask Siri ("Set the alarm to Away", "Turn off the alarm").
-- **Disarming requires authentication.** HomeKit treats security systems as secure accessories, so it asks for Face ID, Touch ID or the passcode, including from Control Center and the lock screen.
+- **When Face ID is asked:** inside the Home app on an unlocked iPhone, disarming is immediate, with no extra prompt. Face ID, Touch ID or the passcode is only asked when the device is locked: from the lock screen, Control Center or an Apple Watch. This is Apple's behaviour for secure accessories; the plugin cannot add a prompt in the open Home app.
 - **Notifications:** in the accessory settings, enable notifications. **Triggered** is delivered as a critical alert that can bypass Focus and silent mode.
 - **Automations:** use the alarm state as a trigger, for example turn every light on when it is triggered, or arm Away when the last person leaves. Use the security system as an action, for example arm Night at bedtime.
 - **Family members:** share the home with them in Apple Home. They can arm and disarm without a UniFi account.
