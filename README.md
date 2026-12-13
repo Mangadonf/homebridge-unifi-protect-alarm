@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/logo.png" alt="UniFi Protect Alarm logo" width="160">
+  <img src="https://raw.githubusercontent.com/Mangadonf/homebridge-unifi-protect-alarm/main/images/logo.png" alt="UniFi Protect Alarm logo" width="160">
 </p>
 
 # homebridge-unifi-protect-alarm

@@ -1,8 +1,5 @@
 # Changelog
 
-## Unreleased
-- New logo, shown at the top of the README and in the plugin settings of the Homebridge UI.
-
 ## 0.4.0-beta.3 (2026-12-13)
 SuperLink sensors and sirens, prepared from the official API documentation (no real hardware yet).
 
@@ -12,6 +9,7 @@ Fixes
 - `sirenDuration` values other than 5, 10, 20 or 30 s are rounded up to a supported value (with a warning) instead of being rejected by the console.
 
 New
+- Logo, shown at the top of the README and in the plugin settings of the Homebridge UI.
 - Services follow changes made in Protect (mount type, motion detection on or off) without a restart.
 - Smoke detector faults (`sensorSmokeFault`, `sensorCoFault`, `sensorSmokeEndOfLife`) show as **Fault** in Home.
 - Battery service for wireless sirens.
