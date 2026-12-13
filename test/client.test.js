@@ -23,13 +23,13 @@ test('spaces calls out and retries on HTTP 429', async () => {
   const c = new ProtectClient({ host: 'x', apiKey: 'k', verifySsl: false, log: quiet });
   c.agent = undefined;
   c.base = `http://127.0.0.1:${srv.address().port}`;
-  // Measure when the client is allowed to send, not when the server receives:
-  // arrival times also include connection setup and runner jitter.
+  // Measure when the client is allowed to send (the time the throttle records),
+  // not when the server receives or when the caller resumes: both add runner jitter.
   const sent = [];
   const throttle = c.throttle.bind(c);
   c.throttle = async () => {
     await throttle();
-    sent.push(Date.now());
+    sent.push(c.lastCallAt);
   };
   const results = await Promise.all([1, 2, 3, 4, 5].map(() => c.call('GET', '/v1/sensors')));
   srv.close();
