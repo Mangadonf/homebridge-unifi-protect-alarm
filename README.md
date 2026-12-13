@@ -241,10 +241,25 @@ Full example:
 ## Using it in Apple Home
 
 - **Arm or disarm:** tap the security system tile, or ask Siri ("Set the alarm to Away", "Turn off the alarm").
-- **When Face ID is asked:** inside the Home app on an unlocked iPhone, disarming is immediate, with no extra prompt. Face ID, Touch ID or the passcode is only asked when the device is locked: from the lock screen, Control Center or an Apple Watch. This is Apple's behaviour for secure accessories; the plugin cannot add a prompt in the open Home app.
+- **Disarming and authentication:** Apple Home only asks you to authenticate when the device is locked. See [Disarming and device authentication](#disarming-and-device-authentication).
 - **Notifications:** in the accessory settings, enable notifications. **Triggered** is delivered as a critical alert that can bypass Focus and silent mode.
 - **Automations:** use the alarm state as a trigger, for example turn every light on when it is triggered, or arm Away when the last person leaves. Use the security system as an action, for example arm Night at bedtime.
 - **Family members:** share the home with them in Apple Home. They can arm and disarm without a UniFi account.
+
+### Disarming and device authentication
+
+HomeKit classes security systems, like locks and garage doors, as *secure accessories*. Apple only lets you control them from a device that is **unlocked**. It does not ask you to authenticate again for each action. What you see depends on how the device is unlocked:
+
+| Device | Unlocked (normal use) | Locked |
+|---|---|---|
+| iPhone, iPad | Home app, Control Center and widgets act immediately. | Lock screen, Control Center or Siri ask you to unlock first with Face ID, Touch ID or the passcode. |
+| Apple Watch | Acts immediately while the watch is on your wrist and unlocked, with its passcode or by unlocking your iPhone. | Asks for the watch passcode. |
+| Mac | Home app acts immediately in your open session. | Unlock the Mac first with Touch ID, your password or Apple Watch. |
+| Apple Vision Pro | Acts immediately while you wear it, unlocked with Optic ID or the passcode. | Unlock with Optic ID or the passcode first. |
+
+Shared devices such as HomePod and Apple TV, and Siri in general, follow Apple's own rules for secure accessories. These rules can differ by device and software version, and Siri may ask you to finish on your iPhone.
+
+The plugin cannot change any of this. It cannot add a Face ID prompt in an unlocked Home app, and it cannot remove the prompt on a locked device. Protect the alarm the same way you protect your devices: use a passcode on each of them, and share the home only with people you trust.
 
 ## SuperLink accessories
 
