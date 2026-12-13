@@ -3,6 +3,7 @@
 ## Unreleased
 - Property-based (fuzz) tests with fast-check for everything that parses data from the console: update packets, arm profiles, device updates, host and fingerprint settings.
 - Device updates from the websocket can no longer change the prototype of the cached device through a `__proto__`, `constructor` or `prototype` key (found by the new fuzz tests).
+- Each GitHub release now carries the package tarball with a signed SLSA build provenance (Sigstore bundle and in-toto statement), verifiable with `gh attestation verify`.
 
 ## 0.4.0-beta.4 (2026-12-13)
 - New README header: centered logo, title, badges and tagline.
