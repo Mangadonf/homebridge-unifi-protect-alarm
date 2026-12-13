@@ -1,0 +1,49 @@
+{
+  "name": "homebridge-unifi-protect-alarm",
+  "displayName": "UniFi Protect Alarm",
+  "version": "0.4.0-beta.1",
+  "description": "Expose the UniFi Protect alarm (Alarm Security / arm profiles) and SuperLink accessories to HomeKit as a native security system.",
+  "license": "MIT",
+  "author": "Antonio Freitas (https://github.com/Mangadonf)",
+  "homepage": "https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mangadonf/homebridge-unifi-protect-alarm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues"
+  },
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "config.schema.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": "^20.18.0 || ^22.10.0 || ^24.0.0 || ^26.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0-beta.0"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "homebridge",
+    "homekit",
+    "unifi",
+    "unifi-protect",
+    "ubiquiti",
+    "alarm",
+    "security-system",
+    "superlink"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

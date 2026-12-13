@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.4.0-beta.1 (2026-12-13)
+First public release (npm `beta` tag).
+
+Security
+- Console certificate pinning (`tlsFingerprint`). Every HTTPS and websocket connection is checked; on mismatch nothing is sent, so the API key never leaves for an impostor. Without a pin, the log shows the fingerprint to use.
+- `host` is validated (no scheme, path or credentials); identifiers are URL-encoded in API paths.
+- Response size capped (16 MB) for HTTP and websockets; websocket redirects are refused.
+- Exact dependency versions, install scripts disabled, npm trusted publishing with signed provenance.
+- GitHub Actions pinned to commit SHAs, least-privilege permissions, CodeQL, Dependabot, dependency review and OpenSSF Scorecard.
+
+Other changes
+- Configuration screen and README in English; default security system name is now "Alarm".
+- Declares Node.js 26 support.
+- Automated tests (`npm test`) and CI on Node.js 20, 22, 24 and 26.
+
+## 0.3.1 (2026-12-13)
+- New identifier for the security system accessory: the Home app kept the 0.2 metadata ("Off" only) in cache. The accessory reappears with all its modes; move it back to its room.
+
+## 0.3.0 (2026-12-13)
+- Profiles named "Away"/"Absence", "Home"/"Stay"/"Domicile" and "Night"/"Nuit" are mapped to HomeKit modes automatically when no mapping is configured (Protect 7.4 creates "Away" and "Night").
+- Respects the integration API rate limit (10 requests/s): calls are spaced out and retried on HTTP 429.
+
+## 0.2.0 (2026-12-13)
+- Checked against the official UniFi Protect 7.4.114 API: arm routes (`/v1/external/arm-profiles`), `externalArmProfile` websocket updates, sirens (5/10/20/30 s), relays, Alarm Hub (`linkstation`) and sensors.
+- A failure to read the arm profiles at startup is now logged as an error (it used to be visible in debug only), with a hint to enable Alarm Security in Protect.
+- Unknown profile states are logged once (the 7.4 docs do not list the possible values).
+
+## 0.1.0 (2026-11-21)
+- Initial version.
