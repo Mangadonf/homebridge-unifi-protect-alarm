@@ -2,7 +2,7 @@
   "pluginAlias": "UniFiProtectAlarm",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Exposes the UniFi Protect alarm (Alarm Security arm profiles) and SuperLink accessories to HomeKit as a native security system. See the [README](https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme).",
+  "headerDisplay": "<p align=\"center\"><img src=\"https://raw.githubusercontent.com/Mangadonf/homebridge-unifi-protect-alarm/main/images/logo.png\" alt=\"UniFi Protect Alarm logo\" width=\"120\"></p>\n\nExposes the UniFi Protect alarm (Alarm Security arm profiles) and SuperLink accessories to HomeKit as a native security system. See the [README](https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme).",
   "footerDisplay": "Recommended: run this plugin in its own child bridge.",
   "schema": {
     "type": "object",
