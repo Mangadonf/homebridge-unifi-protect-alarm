@@ -30,3 +30,44 @@ test('spaces calls out and retries on HTTP 429', async () => {
   const gaps = times.slice(1).map((t, i) => t - times[i]);
   assert.ok(Math.min(...gaps) >= 140, `min gap ${Math.min(...gaps)} ms`);
 });
+
+test('lists SuperLink devices, skips endpoints the console lacks, and sends siren/relay actions', async () => {
+  const seen = [];
+  const srv = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      seen.push([req.method, req.url, body]);
+      const path = req.url.replace('/proxy/protect/integration', '');
+      const reply = (status, data) => {
+        res.writeHead(status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(data));
+      };
+      if (path === '/v1/sensors') return reply(200, [{ id: 's1', name: 'Door' }]);
+      if (path === '/v1/sirens') return reply(200, [{ id: 'si1', modelKey: 'siren' }]);
+      if (path === '/v1/alarm-hubs') return reply(200, [{ id: 'h1', modelKey: 'linkstation', isAlarmHub: true }]);
+      if (req.method === 'POST') return reply(200, {});
+      return reply(404, { error: 'not found' });
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const quiet = { debug() {}, info() {}, warn() {}, error() {} };
+  const c = new ProtectClient({ host: 'x', apiKey: 'k', verifySsl: false, log: quiet });
+  c.agent = undefined;
+  c.base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const devices = await c.listDevices();
+    assert.deepEqual(devices.map((d) => [d.id, d.modelKey]), [['s1', 'sensor'], ['si1', 'siren'], ['h1', 'linkstation']]);
+    await c.playSiren('si 1', 10);
+    await c.stopSiren('si1');
+    await c.setRelayOutput('r1', 2, true);
+  } finally {
+    srv.close();
+  }
+  const posts = seen.filter(([m]) => m === 'POST').map(([, url, body]) => [url.replace('/proxy/protect/integration', ''), body]);
+  assert.deepEqual(posts, [
+    ['/v1/sirens/si%201/play', '{"duration":10}'],
+    ['/v1/sirens/si1/stop', ''],
+    ['/v1/relays/r1/outputs/2/activate', '{"state":"on"}'],
+  ]);
+});
