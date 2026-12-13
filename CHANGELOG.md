@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0-beta.2 (2026-12-13)
+- First release built and published by GitHub Actions: npm trusted publishing with signed provenance, staged on npm (malware scan, then maintainer approval with 2FA).
+- No functional change from 0.4.0-beta.1.
+
 ## 0.4.0-beta.1 (2026-12-13)
 First public release (npm `beta` tag).
 
