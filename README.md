@@ -117,12 +117,12 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 
 ## Step 2: install the plugin
 
-**Homebridge UI (recommended):** open **Plugins**, search for **UniFi Protect Alarm**, then install it. While the plugin is in beta, choose the latest `beta` version in the version selector.
+**Homebridge UI (recommended):** open **Plugins**, search for **UniFi Protect Alarm**, then install it.
 
 **Command line:**
 
 ```bash
-npm install homebridge-unifi-protect-alarm@beta
+npm install homebridge-unifi-protect-alarm
 ```
 
 **Run it in a child bridge.** In the Homebridge UI, open the plugin's menu → **Bridge Settings** → enable the child bridge. Then restarting or crashing another plugin never takes your alarm down, and the alarm restarts in seconds.
@@ -375,7 +375,7 @@ Pull requests are welcome. Please include tests for behaviour changes.
 **Releasing (maintainer):**
 1. Bump `version` in `package.json` and update `CHANGELOG.md`.
 2. Create a GitHub release with a `v<version>` tag; mark versions such as `1.0.0-beta.2` as pre-releases.
-3. Approve the run in the `npm` environment. The **Publish** workflow checks the tag, runs the tests and **stages** the package on npm (pre-releases under the `beta` tag).
+3. Approve the run in the `npm` environment. The **Publish** workflow checks the tag, runs the tests and **stages** the package on npm under the `latest` tag, pre-releases included.
 4. After npm's automated malware scan, approve the staged version with 2FA on npmjs.com (or `npm stage approve`).
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.

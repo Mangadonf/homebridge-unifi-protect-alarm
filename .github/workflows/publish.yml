@@ -68,10 +68,7 @@ jobs:
       - run: npm audit signatures
       - run: npm audit --omit=dev --audit-level=low
       - run: npm test
-      - name: Stage for publishing (pre-releases go to the "beta" tag)
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          case "$VERSION" in
-            *-*) npm stage publish --provenance --access public --tag beta ;;
-            *)   npm stage publish --provenance --access public ;;
-          esac
+      # Every release, pre-releases included, goes to the "latest" tag: the newest
+      # published version is the one npm shows and installs by default.
+      - name: Stage for publishing (tag "latest")
+        run: npm stage publish --provenance --access public --tag latest

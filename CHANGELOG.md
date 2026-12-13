@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Every release, pre-releases included, is now published under the npm `latest` tag, so the npm page and a plain `npm install` always get the newest version.
+
 ## 0.4.0-beta.3 (2026-12-13)
 SuperLink sensors and sirens, prepared from the official API documentation (no real hardware yet).
 
