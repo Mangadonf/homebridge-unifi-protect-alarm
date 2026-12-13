@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/logo.png" alt="UniFi Protect Alarm logo" width="160">
+</p>
+
 # homebridge-unifi-protect-alarm
 
 [![CI](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml/badge.svg)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml)

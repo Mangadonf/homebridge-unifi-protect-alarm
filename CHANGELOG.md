@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New logo, shown at the top of the README and in the plugin settings of the Homebridge UI.
+
 ## 0.4.0-beta.3 (2026-12-13)
 SuperLink sensors and sirens, prepared from the official API documentation (no real hardware yet).
 
