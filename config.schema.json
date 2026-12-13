@@ -6,10 +6,11 @@
   "footerDisplay": "Recommended: run this plugin in its own child bridge.",
   "schema": {
     "type": "object",
+    "required": ["name", "host", "apiKey"],
     "properties": {
-      "name": { "title": "Name", "type": "string", "default": "UniFi Protect Alarm", "required": true },
-      "host": { "title": "Console address", "type": "string", "required": true, "placeholder": "192.168.1.1", "description": "IP address or host name of the UNVR / UDM / Cloud Key, optionally with :port. No https://." },
-      "apiKey": { "title": "Protect API key", "type": "string", "required": true, "x-schema-form": { "type": "password" }, "description": "UniFi Protect > Settings > Integrations > Create API Key." },
+      "name": { "title": "Name", "type": "string", "default": "UniFi Protect Alarm" },
+      "host": { "title": "Console address", "type": "string", "placeholder": "192.168.1.1", "description": "IP address or host name of the UNVR / UDM / Cloud Key, optionally with :port. No https://." },
+      "apiKey": { "title": "Protect API key", "type": "string", "x-schema-form": { "type": "password" }, "description": "UniFi Protect > Settings > Integrations > Create API Key." },
       "tlsFingerprint": { "title": "Console certificate fingerprint (SHA-256)", "type": "string", "placeholder": "AB:CD:…", "description": "Strongly recommended. Pins the console's self-signed certificate so the API key is never sent to an impostor. The plugin logs the value to paste at startup." },
       "verifySsl": { "title": "Verify the certificate with public CAs", "type": "boolean", "default": false, "description": "Only if the console uses a certificate from a public CA (e.g. Let's Encrypt) matching the host name." },
       "alarmBackend": {
