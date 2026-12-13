@@ -3,6 +3,8 @@ name: Publish to npm
 # Runs when a GitHub release is published.
 # npm trusted publishing (OIDC): no npm token is stored anywhere, and npm attaches
 # a signed provenance statement linking the package to this workflow run.
+# The package is *staged*: npm scans it for malware, then a maintainer approves it
+# with 2FA on npmjs.com (or `npm stage approve`) before it becomes public.
 on:
   release:
     types: [published]
@@ -66,10 +68,10 @@ jobs:
       - run: npm audit signatures
       - run: npm audit --omit=dev --audit-level=low
       - run: npm test
-      - name: Publish (pre-releases go to the "beta" tag)
+      - name: Stage for publishing (pre-releases go to the "beta" tag)
         run: |
           VERSION=$(node -p "require('./package.json').version")
           case "$VERSION" in
-            *-*) npm publish --provenance --access public --tag beta ;;
-            *)   npm publish --provenance --access public ;;
+            *-*) npm stage publish --provenance --access public --tag beta ;;
+            *)   npm stage publish --provenance --access public ;;
           esac

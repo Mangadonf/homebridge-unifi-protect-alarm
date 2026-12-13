@@ -324,7 +324,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - **Supply chain:**
   - one runtime dependency (`ws`), with an exact version locked in `package-lock.json`;
   - install scripts are disabled;
-  - releases are published by GitHub Actions through **npm trusted publishing** (OIDC, no stored token) with **signed provenance**;
+  - releases are built by GitHub Actions through **npm trusted publishing** (OIDC, no stored token) with **signed provenance**, then **staged**: npm scans them for malware and the maintainer approves each one with 2FA;
   - every GitHub Action is pinned to a commit SHA, workflows use least-privilege permissions, and CodeQL, Dependabot, dependency review and OpenSSF Scorecard run continuously.
 - **Verify what you install:**
   ```bash
@@ -350,7 +350,8 @@ Pull requests are welcome. Please include tests for behaviour changes.
 **Releasing (maintainer):**
 1. Bump `version` in `package.json` and update `CHANGELOG.md`.
 2. Create a GitHub release with a `v<version>` tag; mark versions such as `1.0.0-beta.2` as pre-releases.
-3. The **Publish** workflow checks the tag, runs the tests and publishes to npm (pre-releases under the `beta` tag) after approval in the `npm` environment.
+3. Approve the run in the `npm` environment. The **Publish** workflow checks the tag, runs the tests and **stages** the package on npm (pre-releases under the `beta` tag).
+4. After npm's automated malware scan, approve the staged version with 2FA on npmjs.com (or `npm stage approve`).
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
 

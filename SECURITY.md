@@ -20,5 +20,5 @@ You should get a first answer within 7 days.
 - The plugin only talks to your own console, using the official integration API and an API key. It sends nothing anywhere else.
 - The console certificate can be pinned (`tlsFingerprint`), so the API key is never sent to an impostor.
 - Single runtime dependency (`ws`), locked in `package-lock.json`; install scripts are disabled.
-- Releases are published from GitHub Actions with npm trusted publishing (no long-lived token) and signed provenance. Check it with `npm audit signatures`.
+- Releases are built by GitHub Actions with npm trusted publishing (no long-lived token) and signed provenance, then staged: npm scans each one for malware and the maintainer approves it with 2FA. Check it with `npm audit signatures`.
 - Every GitHub Action is pinned to a full commit SHA; workflows run with least-privilege permissions; CodeQL, Dependabot and OpenSSF Scorecard run continuously.
