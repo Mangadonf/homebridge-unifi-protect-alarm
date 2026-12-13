@@ -265,15 +265,19 @@ The plugin cannot change any of this. It cannot add a Face ID prompt in an unloc
 
 | Device | HomeKit services |
 |---|---|
-| Entry Sensor (door, window, garage) | Contact sensor, battery, tamper |
+| Entry Sensor (door, window, garage mount) | Contact sensor, battery, tamper |
 | Motion Sensor | Motion sensor (+ temperature, humidity, light when reported) |
-| Glass Break | Glass break detection (momentary) |
-| Environmental / Leak | Leak sensor, temperature, humidity, light |
-| Smoke / CO | Smoke detector and CO detector |
-| Siren (SuperLink / PoE) | Switch (play / stop) |
+| Glass Break | Glass break detection (momentary, shown as a motion sensor) |
+| Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled |
+| Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status |
+| Siren (SuperLink / PoE) | Switch (play / stop), battery for wireless sirens |
 | Relay | Outputs as switches, inputs as contact sensors |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system |
+
+Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Every sensor also reports tampering, low battery and whether it is online.
+
+**Before your SuperLink hardware is validated:** if a device shows the wrong services, enable `debug`, restart Homebridge and open an [issue](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues) with the `[device]` line of that device (one JSON line per device, logged at startup) and the `[ws events]` lines logged while you trigger it. Remove the MAC address and names first.
 
 Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https://github.com/hjdhjd/homebridge-unifi-protect) for cameras, doorbells and other Protect devices. Both plugins work side by side, each with its own API key. If both expose the same sensors, hide the duplicates in one of them, for example with `excludeDevices` here.
 
@@ -328,7 +332,9 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 
 - PIN-protected profiles are untested. If the console requires the PIN to arm through the API, the action fails and is logged.
 - Smoke and CO arrive as events. If the end-of-alarm event is never received, the state returns to normal after 15 minutes.
-- Alarm Hub field names follow the Protect 7.4 API documentation and have not been validated on real hardware yet.
+- SuperLink sensors, sirens, relays and the Alarm Hub follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant). They have not been validated on real hardware yet.
+- A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
+- Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
 - There is no keypad support: the official API does not expose keypads.
 
 ## Security

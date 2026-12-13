@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+SuperLink sensors and sirens, prepared from the official API documentation (no real hardware yet).
+
+Fixes
+- Smoke and CO alarms now end when Protect closes the event. The events websocket sends the end as a partial update (only `id` and `end`), which was ignored, so the alarm stayed on for 15 minutes.
+- Sensors only get the services they really have: a contact only on a door, window or garage mount; leak only on a leak mount or with a leak probe enabled; no environmental or motion services on a leak mount; motion follows the setting in Protect.
+- `sirenDuration` values other than 5, 10, 20 or 30 s are rounded up to a supported value (with a warning) instead of being rejected by the console.
+
+New
+- Services follow changes made in Protect (mount type, motion detection on or off) without a restart.
+- Smoke detector faults (`sensorSmokeFault`, `sensorCoFault`, `sensorSmokeEndOfLife`) show as **Fault** in Home.
+- Battery service for wireless sirens.
+- With `debug`, the raw payload of each device is logged once at startup, to help validate new hardware.
+- Tests for every accessory type, with a minimal HomeKit stand-in and payloads shaped like the official API.
+
 ## 0.4.0-beta.2 (2026-12-13)
 - First release built and published by GitHub Actions: npm trusted publishing with signed provenance, staged on npm (malware scan, then maintainer approval with 2FA).
 - No functional change from 0.4.0-beta.1.
