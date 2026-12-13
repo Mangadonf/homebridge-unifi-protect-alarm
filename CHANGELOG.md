@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-13)
+Changes for the "Verified by Homebridge" checks, no change in behaviour:
+- `package.json` declares the `supports-hap` keyword (the plugin publishes its accessories over HAP).
+- `config.schema.json` lists the required settings (`name`, `host`, `apiKey`) in a `required` array at the object level instead of a `required: true` flag on each field.
+- A build tool archive committed by mistake was removed from the repository (it was never in the npm package).
+
 ## 0.4.0 (2026-12-13)
 First stable release, same features as 0.4.0-beta.4, plus:
 - Stable versions are published under the npm `latest` tag again and pre-releases under `beta`; the publish workflow checks that the GitHub pre-release flag matches the version.
