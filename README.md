@@ -1,14 +1,22 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Mangadonf/homebridge-unifi-protect-alarm/main/images/logo.png" alt="UniFi Protect Alarm logo" width="160">
-</p>
+<div align="center">
 
-# homebridge-unifi-protect-alarm
+<img src="https://raw.githubusercontent.com/Mangadonf/homebridge-unifi-protect-alarm/main/images/logo.png" alt="UniFi Protect Alarm logo" width="200">
 
-[![CI](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml/badge.svg)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/codeql.yml/badge.svg)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Mangadonf/homebridge-unifi-protect-alarm/badge)](https://scorecard.dev/viewer/?uri=github.com/Mangadonf/homebridge-unifi-protect-alarm)
-[![npm](https://img.shields.io/npm/v/homebridge-unifi-protect-alarm)](https://www.npmjs.com/package/homebridge-unifi-protect-alarm)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+# Homebridge UniFi Protect Alarm
+
+[![Downloads](https://img.shields.io/npm/dt/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&color=0559C9&logo=homebridge&logoColor=white&label=downloads)](https://www.npmjs.com/package/homebridge-unifi-protect-alarm)
+[![Latest version](https://img.shields.io/npm/v/homebridge-unifi-protect-alarm/latest?style=for-the-badge&labelColor=555&color=0559C9&logo=npm&logoColor=white&label=latest%20version)](https://www.npmjs.com/package/homebridge-unifi-protect-alarm)
+[![CI](https://img.shields.io/github/actions/workflow/status/Mangadonf/homebridge-unifi-protect-alarm/ci.yml?branch=main&style=for-the-badge&labelColor=555&logo=githubactions&logoColor=white&label=CI)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&color=0559C9&label=license)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/LICENSE)
+
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Mangadonf/homebridge-unifi-protect-alarm/codeql.yml?branch=main&style=for-the-badge&labelColor=555&logo=github&logoColor=white&label=CodeQL)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/Mangadonf/homebridge-unifi-protect-alarm)
+
+## Arm, disarm and get alerts from your UniFi Protect alarm right in Apple Home, with [Homebridge](https://homebridge.io).
+
+</div>
+
+---
 
 A [Homebridge](https://homebridge.io) plugin that brings the **UniFi Protect alarm** (Alarm Security, Protect 7.4+) into **Apple Home as a native security system**.
 
