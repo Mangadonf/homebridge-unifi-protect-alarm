@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The security system's Accessory Information (Home app) now shows the console's MAC address as its serial number (the form UniFi uses, e.g. `70A741123456`, from `GET /v1/nvrs`) and the UniFi Protect version as its firmware (from `GET /v1/meta/info`), instead of the console's IP address and `0.0`. The version is read again when the device websocket reconnects, so it follows Protect updates. If the console does not answer, the serial number stays the configured host.
+
 ## 0.4.1 (2026-12-13)
 Changes for the "Verified by Homebridge" checks, no change in behaviour:
 - `package.json` declares the `supports-hap` keyword (the plugin publishes its accessories over HAP).

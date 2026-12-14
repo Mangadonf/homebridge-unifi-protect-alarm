@@ -33,6 +33,14 @@ class FakeCharacteristic {
     this.setHandler = fn;
     return this;
   }
+  onGet(fn) {
+    this.getHandler = fn;
+    return this;
+  }
+  setProps(props) {
+    this.props = props;
+    return this;
+  }
 }
 
 class FakeService {
@@ -54,6 +62,10 @@ class FakeService {
   }
   addOptionalCharacteristic(type) {
     this.optional.add(type.UUID);
+  }
+  addCharacteristic(type) {
+    this.optional.add(type.UUID);
+    return this.getCharacteristic(type);
   }
   setCharacteristic(type, value) {
     this.getCharacteristic(type).value = value;
