@@ -48,6 +48,7 @@
       "exposeSensors": { "title": "Sensors (Entry, Motion, Glass Break, Environmental, Smoke…)", "type": "boolean", "default": true },
       "exposeEnvironment": { "title": "Temperature / humidity / light", "type": "boolean", "default": true },
       "exposeSirens": { "title": "Sirens (switch)", "type": "boolean", "default": true },
+      "sirenSwitchCanStop": { "title": "Allow stopping a siren from its switch", "type": "boolean", "default": false, "description": "Off by default. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), so anyone who can talk to Siri at home could silence the alarm. Stop it by disarming the alarm (which asks for authentication) or in the Protect app." },
       "exposeRelays": { "title": "SuperLink relays (outputs = switches, inputs = contact sensors)", "type": "boolean", "default": true },
       "exposeAlarmHubZones": { "title": "Alarm Hub wired zones", "type": "boolean", "default": true },
       "sirenDuration": { "title": "Siren duration (s)", "type": "integer", "default": 30, "oneOf": [ { "title": "5 s", "enum": [5] }, { "title": "10 s", "enum": [10] }, { "title": "20 s", "enum": [20] }, { "title": "30 s", "enum": [30] } ] },
@@ -74,7 +75,7 @@
       "unmappedProfileMode", "triggerOnEntryDelay"
     ] },
     { "type": "fieldset", "title": "SuperLink accessories", "expandable": true, "items": [
-      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "exposeRelays", "exposeAlarmHubZones", "momentaryResetSeconds",
+      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "sirenSwitchCanStop", "exposeRelays", "exposeAlarmHubZones", "momentaryResetSeconds",
       { "key": "excludeDevices", "type": "array", "items": [ "excludeDevices[]" ] }
     ] },
     { "type": "fieldset", "title": "Device health", "expandable": true, "items": ["deviceHealth", "offlineDeviceFault"] },

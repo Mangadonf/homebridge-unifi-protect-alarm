@@ -229,6 +229,7 @@ Also recommended:
 | `exposeEnvironment` | boolean | `true` | Add temperature, humidity and light services when sensors report them. |
 | `exposeSirens` | boolean | `true` | Expose sirens as switches. |
 | `sirenDuration` | 5 \| 10 \| 20 \| 30 | `30` | How long a siren plays when switched on from HomeKit, in seconds. |
+| `sirenSwitchCanStop` | boolean | `false` | Allow turning a siren switch off to stop the siren. Off by default: a switch needs no authentication, so Siri on a HomePod or a locked iPhone could silence an alarm. |
 | `exposeRelays` | boolean | `true` | Expose relay outputs (switches) and inputs (contact sensors). |
 | `exposeAlarmHubZones` | boolean | `true` | Expose Alarm Hub wired zones. |
 | `momentaryResetSeconds` | integer ≥ 5 | `30` | How long a momentary detection (glass break) stays active. |
@@ -309,7 +310,7 @@ The panic button and the siren test use every siren on the console that is not i
 | Glass Break | Glass break detection (momentary, shown as a motion sensor) |
 | Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled |
 | Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status |
-| Siren (SuperLink / PoE) | Switch (play / stop), battery for wireless sirens |
+| Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens |
 | Relay | Outputs as switches, inputs as contact sensors |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system |
