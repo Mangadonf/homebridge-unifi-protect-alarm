@@ -42,7 +42,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 - [Step 4: secure the connection (recommended)](#step-4-secure-the-connection-recommended)
 - [Configuration reference](#configuration-reference)
 - [Using it in Apple Home](#using-it-in-apple-home)
-- [Extra switches](#extra-switches)
+- [Extra switches](#extra-switches) *(0.6.0-beta)*
 - [SuperLink accessories](#superlink-accessories)
 - [Behaviour details](#behaviour-details)
 - [Troubleshooting](#troubleshooting)
@@ -66,12 +66,12 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 | **Arming…** | exit delay running (profile state `arming`) |
 | **Triggered**, with critical notification | intrusion confirmed (`breached`), optionally as soon as the entry delay starts (`breaching`) |
 | Mode changes made elsewhere (key fob, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
-| **Fault** status | console unreachable; optionally, a device offline (`offlineDeviceFault`) |
+| **Fault** status | console unreachable; optionally, a device offline (`offlineDeviceFault`, *(0.6.0-beta)*) |
 | **Tampered** status | any sensor or Alarm Hub reports tampering |
 
-**Extra switches** (optional, off by default): a **panic button** that raises the alarm, a **siren test**, and **one switch per arm profile**. See [Extra switches](#extra-switches).
+**Extra switches** *(0.6.0-beta)* (optional, off by default): a **panic button** that raises the alarm, a **siren test**, and **one switch per arm profile**. See [Extra switches](#extra-switches).
 
-**Device health:** offline devices, low batteries and tampering are logged when they change, and an offline sensor shows as a **Fault** in Home.
+**Device health** *(0.6.0-beta)*: offline devices, low batteries and tampering are logged when they change, and an offline sensor shows as a **Fault** in Home.
 
 **Accessories** (optional): door, window and garage contacts, motion, glass break, leak, smoke and CO, temperature, humidity and light, sirens, relays and Alarm Hub wired zones. See [SuperLink accessories](#superlink-accessories).
 
@@ -211,6 +211,8 @@ Also recommended:
 
 ## Configuration reference
 
+Options marked *(0.6.0-beta)* only exist in the 0.6.0 pre-release (`npm install homebridge-unifi-protect-alarm@beta`), not in the current stable version.
+
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `platform` | string | | Must be `UniFiProtectAlarm`. |
@@ -235,13 +237,13 @@ Also recommended:
 | `momentaryResetSeconds` | integer ≥ 5 | `30` | How long a momentary detection (glass break) stays active. |
 | `excludeDevices` | string[] | `[]` | IDs, MAC addresses or names of devices to hide. |
 | `refreshInterval` | integer ≥ 60 | `300` | Full device resynchronisation interval, in seconds. |
-| `deviceHealth` | boolean | `true` | Log when a device goes offline or comes back, reports a low battery or tampering; an offline sensor shows as a **Fault** in Home. |
-| `offlineDeviceFault` | boolean | `false` | Also show a **Fault** on the security system while any exposed device is offline. |
-| `profileSwitches` | boolean | `false` | One switch per Protect arm profile (on = armed). See [Extra switches](#extra-switches). |
-| `profileSwitchesDisarm` | boolean | `false` | Allow turning a profile switch off to disarm. Off by default because a switch needs no authentication. |
-| `panicSwitch` | boolean | `false` | Panic button: a switch that raises the alarm. |
-| `panicWebhookId` | string | | ID of an Alarm Manager **Webhook** trigger fired by the panic button. Empty: the panic button plays every siren for `sirenDuration`. |
-| `sirenTestSwitch` | boolean | `false` | A switch that plays the 5-second test sound of every siren. |
+| `deviceHealth` *(0.6.0-beta)* | boolean | `true` | Log when a device goes offline or comes back, reports a low battery or tampering; an offline sensor shows as a **Fault** in Home. |
+| `offlineDeviceFault` *(0.6.0-beta)* | boolean | `false` | Also show a **Fault** on the security system while any exposed device is offline. |
+| `profileSwitches` *(0.6.0-beta)* | boolean | `false` | One switch per Protect arm profile (on = armed). See [Extra switches](#extra-switches). |
+| `profileSwitchesDisarm` *(0.6.0-beta)* | boolean | `false` | Allow turning a profile switch off to disarm. Off by default because a switch needs no authentication. |
+| `panicSwitch` *(0.6.0-beta)* | boolean | `false` | Panic button: a switch that raises the alarm. |
+| `panicWebhookId` *(0.6.0-beta)* | string | | ID of an Alarm Manager **Webhook** trigger fired by the panic button. Empty: the panic button plays every siren for `sirenDuration`. |
+| `sirenTestSwitch` *(0.6.0-beta)* | boolean | `false` | A switch that plays the 5-second test sound of every siren. |
 | `debug` | boolean | `false` | Log raw websocket messages, useful to report a new device type. |
 
 Full example:
@@ -288,6 +290,8 @@ Shared devices such as HomePod and Apple TV, and Siri in general, follow Apple's
 The plugin cannot change any of this. It cannot add a Face ID prompt in an unlocked Home app, and it cannot remove the prompt on a locked device. Protect the alarm the same way you protect your devices: use a passcode on each of them, and share the home only with people you trust.
 
 ## Extra switches
+
+*(0.6.0-beta)* Available from 0.6.0-beta.1 (npm `beta` tag), not yet in the stable version.
 
 All three are **off by default**. Turn them on under **Extra switches** in the plugin settings.
 
@@ -375,7 +379,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - SuperLink sensors, sirens, relays and the Alarm Hub follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant). They have not been validated on real hardware yet.
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
-- The panic button and the siren test have not been validated on real sirens yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
+- *(0.6.0-beta)* The panic button and the siren test have not been validated on real sirens yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
 - There is no keypad support: the official API does not expose keypads.
 
 ## Security
