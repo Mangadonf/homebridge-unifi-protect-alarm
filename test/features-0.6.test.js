@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { UniFiProtectAlarmPlatform } = require('../lib/platform');
 const { AlarmController } = require('../lib/alarm-controller');
-const { PanicAccessory, SirenTestAccessory, ProfileSwitchesAccessory } = require('../lib/accessories/extras');
+const { PanicAccessory, SirenTestAccessory, ProfileSwitchesAccessory, safeName } = require('../lib/accessories/extras');
 const { SecuritySystemAccessory } = require('../lib/accessories/security-system');
 const { SensorAccessory } = require('../lib/accessories/devices');
 const { hap, Service: S, Characteristic: C, FakeAccessory, HapStatusError, fakePlatform, quietLog } = require('./helpers/fake-hap');
@@ -50,15 +50,16 @@ test('panic with a webhook ID fires the Alarm Manager webhook, then turns itself
   assert.equal(on.getHandler(), false);
 });
 
-test('panic without a webhook plays every siren for sirenDuration; off stops them', async (t) => {
+test('panic without a webhook plays every siren for sirenDuration; off never stops them', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { client, on } = extra(PanicAccessory, { sirenDuration: 10 });
   await on.setHandler(true);
   assert.deepEqual(client.calls, [['play', 's1', 10], ['play', 's2', 10]]);
   t.mock.timers.tick(5_000);
   assert.equal(on.getHandler(), true); // still playing
+  // A switch needs no authentication: turning it off must not silence the alarm.
   await on.setHandler(false);
-  assert.deepEqual(client.calls.slice(2), [['stop', 's1'], ['stop', 's2']]);
+  assert.equal(client.calls.length, 2);
   assert.equal(on.value, false);
 });
 
@@ -143,7 +144,7 @@ async function profileSwitches() {
   controller.stop();
   const acc = new FakeAccessory('Arm profiles', 'uuid:p');
   new ProfileSwitchesAccessory(platform, acc, controller);
-  return { backend, controller, acc };
+  return { backend, controller, acc, platform };
 }
 
 test('profile switches: one switch per profile, on while armed', async () => {
@@ -154,14 +155,34 @@ test('profile switches: one switch per profile, on while armed', async () => {
   assert.equal(acc.getServiceById(S.Switch, 'profile-g').get(C.ConfiguredName), 'Garage only');
 });
 
-test('profile switches arm and disarm only their own profile', async () => {
+test('profile switches arm only their own profile; disarming is refused by default', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { backend, acc } = await profileSwitches();
   await acc.getServiceById(S.Switch, 'profile-a').getCharacteristic(C.On).setHandler(true);
   assert.deepEqual(backend.calls, [['arm', 'a']]); // "Garage only" stays armed
   assert.equal(acc.getServiceById(S.Switch, 'profile-a').get(C.On), true);
+  const g = acc.getServiceById(S.Switch, 'profile-g');
+  g.setCharacteristic(C.On, false); // what Home shows while the request runs
+  await assert.rejects(g.getCharacteristic(C.On).setHandler(false), HapStatusError);
+  assert.deepEqual(backend.calls, [['arm', 'a']]);
+  t.mock.timers.tick(100);
+  assert.equal(g.get(C.On), true); // snapped back
+});
+
+test('profileSwitchesDisarm: a profile switch can disarm', async () => {
+  const { backend, acc, platform } = await profileSwitches();
+  platform.config.profileSwitchesDisarm = true;
   await acc.getServiceById(S.Switch, 'profile-g').getCharacteristic(C.On).setHandler(false);
-  assert.deepEqual(backend.calls, [['arm', 'a'], ['disarm', 'g']]);
+  assert.deepEqual(backend.calls, [['disarm', 'g']]);
   assert.equal(acc.getServiceById(S.Switch, 'profile-g').get(C.On), false);
+});
+
+test('profile titles become HomeKit-safe names', () => {
+  assert.equal(safeName('Garage only', 'x'), 'Garage only');
+  assert.equal(safeName('  «Nuit» 🌙 ', 'x'), 'Nuit');
+  assert.equal(safeName('\u202eEvil\n', 'x'), 'Evil');
+  assert.equal(safeName('💥', 'Arm profile'), 'Arm profile');
+  assert.equal(safeName('a'.repeat(100), 'x').length, 64);
 });
 
 test('profile switches follow profiles added and removed in Protect', async () => {
@@ -249,5 +270,21 @@ test('client: siren test sound and webhook endpoints', async () => {
     ['POST', '/v1/sirens/a%20b/test-sound', {}],
     ['POST', '/v1/alarm-manager/webhook/id%2F1'],
   ]);
+});
+
+test('client: the webhook trigger ID never appears in an error message', async () => {
+  const { ProtectClient } = require('../lib/protect/client');
+  const c = new ProtectClient({ host: 'x', apiKey: 'k', verifySsl: false, log: quietLog() });
+  c.call = async (method, path) => {
+    throw new Error(`${method} ${path}: HTTP 404`);
+  };
+  await assert.rejects(c.alarmWebhook('s3cr3t-id'), (err) => !err.message.includes('s3cr3t') && err.message.includes('<webhook id>'));
+});
+
+test('health log lines strip control characters from device names', () => {
+  const { platform, logs } = makePlatform();
+  platform.addDevice(P.entrySensor({ name: 'Door\n[fake] API key: x', state: 'DISCONNECTED' }));
+  platform.updateHealth();
+  assert.ok(logs.some(([l, m]) => l === 'warn' && m === 'Door [fake] API key: x: offline'));
 });
 

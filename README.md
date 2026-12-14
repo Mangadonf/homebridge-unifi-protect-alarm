@@ -237,6 +237,7 @@ Also recommended:
 | `deviceHealth` | boolean | `true` | Log when a device goes offline or comes back, reports a low battery or tampering; an offline sensor shows as a **Fault** in Home. |
 | `offlineDeviceFault` | boolean | `false` | Also show a **Fault** on the security system while any exposed device is offline. |
 | `profileSwitches` | boolean | `false` | One switch per Protect arm profile (on = armed). See [Extra switches](#extra-switches). |
+| `profileSwitchesDisarm` | boolean | `false` | Allow turning a profile switch off to disarm. Off by default because a switch needs no authentication. |
 | `panicSwitch` | boolean | `false` | Panic button: a switch that raises the alarm. |
 | `panicWebhookId` | string | | ID of an Alarm Manager **Webhook** trigger fired by the panic button. Empty: the panic button plays every siren for `sirenDuration`. |
 | `sirenTestSwitch` | boolean | `false` | A switch that plays the 5-second test sound of every siren. |
@@ -289,11 +290,12 @@ The plugin cannot change any of this. It cannot add a Face ID prompt in an unloc
 
 All three are **off by default**. Turn them on under **Extra switches** in the plugin settings.
 
-- **Arm profiles** (`profileSwitches`): one switch per Protect arm profile, named after it, on while the profile is arming, armed or in alarm. Use it for profiles beyond Home / Away / Night (for example "Garage only"). Unlike the security system, a profile switch does not disarm the other profiles: Protect decides, as in its own app. The Home / Away / Night mapping itself stays in `profiles` (exact title or ID), with names such as Away, Home, Night, Absence, Domicile or Nuit detected automatically.
+- **Arm profiles** (`profileSwitches`): one switch per Protect arm profile, named after it, on while the profile is arming, armed or in alarm. Use it for profiles beyond Home / Away / Night (for example "Garage only"). Unlike the security system, a profile switch does not disarm the other profiles: Protect decides, as in its own app. **Turning a profile switch off is refused by default** (`profileSwitchesDisarm: false`): a switch is not a HomeKit secure accessory, so Siri on a HomePod or a locked iPhone could disarm without Face ID, Touch ID or a passcode. Disarm with the security system, which does ask for them. The Home / Away / Night mapping itself stays in `profiles` (exact title or ID), with names such as Away, Home, Night, Absence, Domicile or Nuit detected automatically.
 - **Panic** (`panicSwitch`): turning it on raises the alarm.
   - With `panicWebhookId` (recommended): in **Protect > Alarm Manager**, create an alarm with a **Webhook** trigger and the actions you want (sirens, lights, notifications, recordings), and copy the trigger ID. The switch fires that webhook, then turns itself off after a second.
-  - Without it: the switch plays every siren for `sirenDuration` seconds and stays on meanwhile; turning it off stops them.
-  - Anyone, and any automation, that can turn this switch on sets off the alarm. HomeKit does not ask for authentication on a switch, unlike on the security system.
+  - Without it: the switch plays every siren for `sirenDuration` seconds and stays on meanwhile.
+  - Turning the switch off never stops a siren, so nobody can silence an alarm with "Hey Siri, turn off Panic". Disarm the security system instead.
+  - Anyone, and any automation, that can turn this switch on sets off the alarm. HomeKit does not ask for authentication on a switch, unlike on the security system. Keep it out of scenes, and in a room where "turn on all the switches" will not reach it.
 - **Siren test** (`sirenTestSwitch`): plays the 5-second test sound of every siren (`POST /v1/sirens/{id}/test-sound`), then turns itself off.
 
 The panic button and the siren test use every siren on the console that is not in `excludeDevices`, even when `exposeSirens` is off. They follow the official API documentation and have **not been tested on real SuperLink hardware** yet.

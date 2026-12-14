@@ -57,6 +57,7 @@
       "deviceHealth": { "title": "Device health: log offline devices, low batteries and tampering; an offline sensor shows a fault in Home", "type": "boolean", "default": true },
       "offlineDeviceFault": { "title": "Show a fault on the security system while a device is offline", "type": "boolean", "default": false },
       "profileSwitches": { "title": "One switch per Protect arm profile (on = armed), including profiles beyond Home / Away / Night", "type": "boolean", "default": false },
+      "profileSwitchesDisarm": { "title": "Allow disarming from a profile switch", "type": "boolean", "default": false, "description": "Off by default. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), unlike the security system: anyone who can talk to Siri at home could disarm.", "condition": { "functionBody": "return model.profileSwitches === true;" } },
       "panicSwitch": { "title": "Panic button (switch that raises the alarm)", "type": "boolean", "default": false, "description": "Off by default: anyone or any automation that can turn this switch on sets off the alarm." },
       "panicWebhookId": { "title": "Alarm Manager webhook trigger ID (panic)", "type": "string", "placeholder": "e.g. 6f1c2a…", "description": "Optional. Create an alarm in Protect > Alarm Manager with a Webhook trigger and the actions you want (sirens, lights, notifications), and paste the trigger ID. Leave empty to play every siren for the siren duration.", "condition": { "functionBody": "return model.panicSwitch === true;" } },
       "sirenTestSwitch": { "title": "Siren test (switch that plays the 5 s test sound of every siren)", "type": "boolean", "default": false },
@@ -77,7 +78,7 @@
       { "key": "excludeDevices", "type": "array", "items": [ "excludeDevices[]" ] }
     ] },
     { "type": "fieldset", "title": "Device health", "expandable": true, "items": ["deviceHealth", "offlineDeviceFault"] },
-    { "type": "fieldset", "title": "Extra switches", "expandable": true, "items": ["profileSwitches", "panicSwitch", "panicWebhookId", "sirenTestSwitch"] },
+    { "type": "fieldset", "title": "Extra switches", "expandable": true, "items": ["profileSwitches", "profileSwitchesDisarm", "panicSwitch", "panicWebhookId", "sirenTestSwitch"] },
     { "type": "fieldset", "title": "Advanced", "expandable": true, "items": ["refreshInterval", "debug"] }
   ]
 }
