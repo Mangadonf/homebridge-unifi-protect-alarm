@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-beta.1 (2026-12-14)
+New, all optional. The panic button and the siren test follow the official API documentation and have **not** been tested on real SuperLink hardware.
+- **Panic button** (`panicSwitch`, off by default): a switch that raises the alarm. With `panicWebhookId`, it fires an Alarm Manager **Webhook** trigger (`POST /v1/alarm-manager/webhook/{id}`), so Protect runs that alarm's actions; without it, it plays every siren for `sirenDuration`.
+- **Siren test** (`sirenTestSwitch`, off by default): a switch that plays the 5-second test sound of every siren (`POST /v1/sirens/{id}/test-sound`).
+- **Arm profile switches** (`profileSwitches`, off by default): one switch per Protect arm profile, on while armed, to reach profiles beyond Home / Away / Night. Switches follow profiles added, renamed or removed in Protect.
+- **Device health** (`deviceHealth`, on by default): offline devices, low batteries and tampering are logged once when they change, and an offline sensor shows as **Fault** in Home. With `offlineDeviceFault` (off by default), the security system also shows **Fault** while a device is offline.
+
 ## 0.5.1 (2026-12-14)
 Documentation only, no change in behaviour:
 - README: the status is now "stable" instead of "beta".
