@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 (2026-12-14)
+Documentation only, no change in behaviour:
+- README: the status is now "stable" instead of "beta".
+- README: how to install a pre-release (npm `beta` tag) as an option.
+
 ## 0.5.0 (2026-12-14)
 Stable release, same content as 0.5.0-beta.1:
 - The security system's Accessory Information (Home app) shows the console's MAC address as its serial number and the UniFi Protect version as its firmware.

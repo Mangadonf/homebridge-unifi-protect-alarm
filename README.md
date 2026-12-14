@@ -27,7 +27,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 
 > **Built with AI, openly.** This plugin was vibe-coded with [Claude](https://claude.ai) (Anthropic). I described the goal, tested every step on my own UniFi setup and reviewed the result, while Claude wrote most of the code, the tests and this documentation. It is used daily at home, but read the code, check the [Security](#security) section and report anything odd.
 
-> **Status:** beta. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4.114. SuperLink and Alarm Hub accessories follow the official API documentation; reports from real hardware are welcome.
+> **Status:** stable. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4.114. SuperLink and Alarm Hub accessories follow the official API documentation; reports from real hardware are welcome.
 
 ---
 
@@ -131,6 +131,8 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 ```bash
 npm install homebridge-unifi-protect-alarm
 ```
+
+**Pre-releases (optional):** stable versions are published under the npm `latest` tag. To try a pre-release before it ships, install `homebridge-unifi-protect-alarm@beta` (in the Homebridge UI: the plugin's menu → **Install Alternate Version**). Go back to `@latest` at any time.
 
 **Run it in a child bridge.** In the Homebridge UI, open the plugin's menu → **Bridge Settings** → enable the child bridge. Then restarting or crashing another plugin never takes your alarm down, and the alarm restarts in seconds.
 
