@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 (2026-12-14)
+Security fix:
+- A siren switch can no longer **stop** a siren by default. A HomeKit switch, unlike the security system, is not a secure accessory: Siri on a HomePod or a locked iPhone could turn it off without Face ID, Touch ID or a passcode, and silence an alarm. Turning the switch off is now refused (the switch snaps back on). Set `sirenSwitchCanStop: true` to restore the old behaviour. Playing a siren from its switch is unchanged.
+
 ## 0.5.1 (2026-12-14)
 Documentation only, no change in behaviour:
 - README: the status is now "stable" instead of "beta".
