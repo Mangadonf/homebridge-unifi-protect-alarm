@@ -182,11 +182,24 @@ test('sirenDuration snaps to 5/10/20/30 s', () => {
   assert.deepEqual([5, 10, 20, 30, 1, 7, 25, 60, 0, -1, 'x', undefined].map(sirenDuration), [5, 10, 20, 30, 5, 10, 30, 30, 30, 30, 30, 30]);
 });
 
-test('siren switch plays and stops through the API', async () => {
+test('siren switch plays through the API; stopping is refused by default', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const calls = [];
   const client = { playSiren: async (...a) => calls.push(['play', ...a]), stopSiren: async (...a) => calls.push(['stop', ...a]) };
-  const { acc } = make(SirenAccessory, P.siren(), { sirenDuration: 20 }, client);
+  const { acc, platform } = make(SirenAccessory, P.siren(), { sirenDuration: 20 }, client);
   assert.deepEqual(acc.serviceKeys(), ['Battery/', 'Switch/']);
+  const on = acc.getService(S.Switch).getCharacteristic(C.On);
+  await on.setHandler(true);
+  // A switch needs no authentication: "Hey Siri, turn off the siren" must not silence an alarm.
+  await assert.rejects(on.setHandler(false), HapStatusError);
+  assert.deepEqual(calls, [['play', 'siren1', 20]]);
+  assert.ok(platform.logs.some(([l, m]) => l === 'warn' && m.includes('sirenSwitchCanStop')));
+});
+
+test('sirenSwitchCanStop: the siren switch can stop the siren', async () => {
+  const calls = [];
+  const client = { playSiren: async (...a) => calls.push(['play', ...a]), stopSiren: async (...a) => calls.push(['stop', ...a]) };
+  const { acc } = make(SirenAccessory, P.siren(), { sirenDuration: 20, sirenSwitchCanStop: true }, client);
   const on = acc.getService(S.Switch).getCharacteristic(C.On);
   await on.setHandler(true);
   await on.setHandler(false);
