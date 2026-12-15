@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Plugin settings page: on a first install (no configuration yet), the Settings tab now shows the configuration form. Before, it stayed empty because the Homebridge UI only draws the form once a configuration exists. The page now creates an empty one in the window; nothing is written to config.json until you press Save.
+
 ## 0.6.0-beta.4 (2026-12-15)
 - Plugin settings page: the logo is back at the top (shipped with the plugin, no image loaded from the internet), with the installed version. The Support tab is laid out in coloured sections, with numbered setup steps and a troubleshooting table.
 
