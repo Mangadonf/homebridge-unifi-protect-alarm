@@ -33,6 +33,12 @@ test('index.html loads only its own script and has no inline handler', () => {
   assert.doesNotMatch(html, /<(iframe|object|embed|form)\b/i);
 });
 
+test('the logo ships with the page, so no image is fetched from the internet', () => {
+  assert.match(html, /<img src="logo.png"/);
+  assert.ok(fs.statSync(path.join(publicDir, 'logo.png')).size < 100 * 1024);
+  assert.doesNotMatch(html, /src="(https?:)?\/\//i);
+});
+
 test('every link opens in a new tab without opener and points to https', () => {
   const links = [...html.matchAll(/<a\b([^>]*)>/gi)].map((m) => m[1]);
   assert.ok(links.length >= 4);
@@ -48,7 +54,7 @@ test('ui.js builds no HTML and makes no request', () => {
 });
 
 // Minimal DOM and homebridge object, enough to run ui.js.
-function loadUi() {
+function loadUi(plugin = { installedVersion: '0.6.0-beta.4' }) {
   const elements = {};
   const el = (id) => {
     const classes = new Set();
@@ -66,10 +72,11 @@ function loadUi() {
       click: () => listeners.click(),
     });
   };
-  ['menuWrapper', 'menuSettings', 'menuSupport', 'pageSupport'].forEach(el);
+  ['menuWrapper', 'menuSettings', 'menuSupport', 'pageSupport', 'pluginVersion'].forEach(el);
   const calls = [];
   let ready;
   const homebridge = {
+    plugin,
     addEventListener: (type, fn) => { if (type === 'ready') ready = fn; },
     showSchemaForm: () => calls.push('show'),
     hideSchemaForm: () => calls.push('hide'),
@@ -103,4 +110,17 @@ test('Support hides the form and shows the guide; Settings brings the form back'
   assert.equal(elements.pageSupport.hidden, true);
   assert.equal(calls.at(-1), 'show');
   assert.ok(elements.menuSettings.classList.contains('btn-primary'));
+});
+
+test('shows the installed version as text, and ignores anything that is not a version', () => {
+  const ok = loadUi();
+  ok.ready();
+  assert.equal(ok.elements.pluginVersion.textContent, 'v0.6.0-beta.4');
+  assert.equal(ok.elements.pluginVersion.hidden, false);
+  for (const plugin of [null, {}, { installedVersion: '<img src=x onerror=alert(1)>' }]) {
+    const bad = loadUi(plugin);
+    bad.ready();
+    assert.equal(bad.elements.pluginVersion.hidden, true);
+    assert.equal(bad.elements.pluginVersion.textContent, undefined);
+  }
 });

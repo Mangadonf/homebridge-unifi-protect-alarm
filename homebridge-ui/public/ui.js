@@ -31,7 +31,17 @@
     document.getElementById('pageSupport').hidden = false;
   }
 
+  // Installed version under the logo, as plain text (textContent, never parsed as HTML).
+  function showVersion() {
+    const version = homebridge.plugin && homebridge.plugin.installedVersion;
+    const badge = document.getElementById('pluginVersion');
+    if (!badge || typeof version !== 'string' || !/^\d+\.\d+\.\d+[\w.+-]*$/.test(version)) return;
+    badge.textContent = `v${version}`;
+    badge.hidden = false;
+  }
+
   homebridge.addEventListener('ready', () => {
+    showVersion();
     document.getElementById(TABS.settings).addEventListener('click', showSettings);
     document.getElementById(TABS.support).addEventListener('click', showSupport);
     document.getElementById('menuWrapper').hidden = false;
