@@ -10,6 +10,7 @@
 
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/Mangadonf/homebridge-unifi-protect-alarm/codeql.yml?branch=main&style=for-the-badge&labelColor=555&logo=github&logoColor=white&label=CodeQL)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/Mangadonf/homebridge-unifi-protect-alarm)
+[![OpenSSF Best Practices](https://img.shields.io/cii/level/18219?style=for-the-badge&labelColor=555&label=OpenSSF%20Best%20Practices)](https://www.bestpractices.dev/projects/18219)
 
 ## Arm, disarm and get alerts from your UniFi Protect alarm right in Apple Home, with [Homebridge](https://homebridge.io).
 
