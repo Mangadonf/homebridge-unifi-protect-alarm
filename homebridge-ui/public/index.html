@@ -3,12 +3,58 @@
      Static content only: no external script, no inline event handler. The tab logic is in ui.js. -->
 <style>
   [hidden] { display: none !important; }
-  #pageSupport h5 { margin-top: 1.25rem; }
-  #pageSupport details { margin-bottom: 0.5rem; }
-  #pageSupport summary { cursor: pointer; font-weight: 600; }
-  #pageSupport details > :not(summary) { margin-left: 1rem; }
-  #pageSupport code { white-space: nowrap; }
+
+  .upa-header { text-align: center; margin-bottom: 1rem; }
+  .upa-header img { width: 110px; height: 110px; }
+  .upa-header h4 { margin: 0.5rem 0 0.15rem; font-weight: 600; }
+  .upa-header p { margin: 0; opacity: 0.75; font-size: 0.9rem; }
+  .upa-version { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-family: monospace;
+    background: rgba(47, 127, 230, 0.15); color: #2f7fe6; }
+
+  .upa-card { border-left: 4px solid var(--upa-accent); background: var(--upa-tint); border-radius: 0.5rem; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+  .upa-card > h5 { color: var(--upa-accent); font-weight: 600; margin-bottom: 0.6rem; }
+  .upa-card p:last-child, .upa-card ul:last-child, .upa-card ol:last-child { margin-bottom: 0; }
+  .upa-blue   { --upa-accent: #2f7fe6; --upa-tint: rgba(47, 127, 230, 0.08); }
+  .upa-green  { --upa-accent: #2e9d5b; --upa-tint: rgba(46, 157, 91, 0.08); }
+  .upa-purple { --upa-accent: #8a5cd6; --upa-tint: rgba(138, 92, 214, 0.08); }
+  .upa-orange { --upa-accent: #e07a1f; --upa-tint: rgba(224, 122, 31, 0.08); }
+  .upa-grey   { --upa-accent: #7a8794; --upa-tint: rgba(122, 135, 148, 0.08); }
+
+  .upa-intro { font-size: 0.95rem; }
+  .upa-badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 1rem; font-size: 0.7rem; font-weight: 600; vertical-align: middle;
+    background: var(--upa-accent); color: #fff; margin-left: 0.4rem; }
+
+  .upa-steps { counter-reset: upa-step; list-style: none; padding-left: 0; }
+  .upa-steps > li { counter-increment: upa-step; position: relative; padding-left: 2.2rem; margin-bottom: 0.9rem; }
+  .upa-steps > li::before { content: counter(upa-step); position: absolute; left: 0; top: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    background: var(--upa-accent); color: #fff; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+  .upa-steps > li > strong:first-child { display: inline-block; margin-bottom: 0.2rem; }
+  .upa-steps ul { padding-left: 1.1rem; margin-bottom: 0.3rem; }
+
+  .upa-note { border-radius: 0.4rem; padding: 0.5rem 0.75rem; margin-top: 0.6rem; font-size: 0.9rem; background: rgba(224, 122, 31, 0.12); }
+
+  .upa-card code { font-size: 0.82rem; padding: 0.05rem 0.3rem; border-radius: 0.25rem; background: rgba(127, 127, 127, 0.15); color: inherit; }
+
+  .upa-table { width: 100%; font-size: 0.88rem; border-collapse: collapse; margin-bottom: 0.5rem; }
+  .upa-table th, .upa-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(127, 127, 127, 0.2); vertical-align: top; text-align: left; }
+  .upa-table th { font-weight: 600; opacity: 0.8; }
+
+  .upa-card details { margin-top: 0.5rem; }
+  .upa-card summary { cursor: pointer; font-weight: 600; }
+  .upa-card details > p { margin: 0.4rem 0 0 1rem; }
+
+  .upa-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .upa-links a { flex: 1 1 10rem; text-align: center; }
+
+  .upa-footer { text-align: center; font-size: 0.8rem; opacity: 0.6; margin-top: 0.5rem; }
 </style>
+
+<div class="upa-header">
+  <img src="logo.png" alt="UniFi Protect Alarm logo">
+  <h4>UniFi Protect Alarm</h4>
+  <p>Your UniFi Protect alarm as a native security system in Apple Home</p>
+  <span class="upa-version" id="pluginVersion" hidden></span>
+</div>
 
 <div id="menuWrapper" class="btn-group w-100 mb-3" role="group" aria-label="Plugin settings menu" hidden>
   <button type="button" class="btn btn-primary" id="menuSettings" aria-pressed="true">Settings</button>
@@ -16,107 +62,110 @@
 </div>
 
 <div id="pageSupport" hidden>
-  <p>
+  <p class="upa-intro">
     This plugin brings the <strong>UniFi Protect alarm</strong> (Alarm Security, Protect 7.4 or later) into Apple Home as a native security system,
     with optional SuperLink sensors, sirens and relays. It talks only to your own console, with the official Protect integration API and an API key.
     For cameras, doorbells and other Protect devices, use
     <a href="https://github.com/hjdhjd/homebridge-unifi-protect" target="_blank" rel="noopener noreferrer">homebridge-unifi-protect</a> alongside it.
   </p>
 
-  <h5>Getting started</h5>
-  <details open>
-    <summary>1. Prepare UniFi Protect</summary>
-    <ol>
-      <li>In Protect, open <strong>Settings → Alarm Security</strong> and choose Protect as the alarm manager. Protect creates the <strong>Away</strong> and <strong>Night</strong> arm profiles.</li>
-      <li>For each profile, set the triggers (sensors, and cameras with person detection), the exit and entry delays and the actions (sirens, notifications, relays).</li>
-      <li>Optional: add a <strong>Home</strong> (or "Stay") profile to get the HomeKit <em>Home</em> mode.</li>
-      <li>Create an API key in <strong>Settings → Integrations → Create API Key</strong>. Copy it: it is shown only once.</li>
-    </ol>
-    <p>Test each profile from the Protect app first: the plugin can only arm what Protect can arm.</p>
-  </details>
-  <details>
-    <summary>2. Configure the plugin</summary>
-    <ol>
-      <li>In the <strong>Settings</strong> tab, enter the <strong>Console address</strong> (IP or host name, no <code>https://</code>) and the <strong>Protect API key</strong>, then save.</li>
-      <li>Run the plugin in a <strong>child bridge</strong> (plugin menu → Bridge Settings), so another plugin can never take your alarm down.</li>
-      <li>Restart the plugin and check the log for <code>Connected to UniFi Protect</code> and the <code>Security system modes:</code> line.</li>
+  <section class="upa-card upa-blue">
+    <h5>Getting started</h5>
+    <ol class="upa-steps">
+      <li>
+        <strong>Prepare UniFi Protect</strong>
+        <ul>
+          <li>Open <strong>Settings → Alarm Security</strong> and choose Protect as the alarm manager. Protect creates the <strong>Away</strong> and <strong>Night</strong> arm profiles.</li>
+          <li>For each profile, set the triggers (sensors, and cameras with person detection), the exit and entry delays and the actions (sirens, notifications, relays).</li>
+          <li>Optional: add a <strong>Home</strong> (or "Stay") profile to get the HomeKit <em>Home</em> mode.</li>
+          <li>Create an API key in <strong>Settings → Integrations → Create API Key</strong>. Copy it: it is shown only once.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Configure the plugin</strong>
+        <ul>
+          <li>In the <strong>Settings</strong> tab, enter the <strong>Console address</strong> (IP or host name, no <code>https://</code>) and the <strong>Protect API key</strong>, then save.</li>
+          <li>Run the plugin in a <strong>child bridge</strong> (plugin menu → Bridge Settings), so another plugin can never take your alarm down.</li>
+          <li>Restart and check the log for <code>Connected to UniFi Protect</code> and the <code>Security system modes:</code> line.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Secure the connection</strong> <span class="upa-badge">recommended</span>
+        <ul>
+          <li>The first start logs <code>TLS certificate … is NOT verified … set "tlsFingerprint" to AB:CD:…</code>.</li>
+          <li>Copy that value into <strong>Console certificate fingerprint</strong> and restart. The log then shows <code>TLS certificate … pinned</code>.</li>
+        </ul>
+      </li>
     </ol>
     <p>
-      Profiles are matched to HomeKit modes by name: <em>Away</em> (Away, Absence), <em>Home</em> (Home, Stay, Domicile, Maison) and <em>Night</em> (Night, Nuit, Sleep).
-      Otherwise, enter the exact title or ID of each profile under <strong>Arm profiles</strong>; the IDs are printed in the log at startup.
+      <strong>Profile mapping.</strong> Profiles are matched to HomeKit modes by name: <em>Away</em> (Away, Absence), <em>Home</em> (Home, Stay, Domicile, Maison),
+      <em>Night</em> (Night, Nuit, Sleep). Otherwise, enter the exact title or ID of each profile under <strong>Arm profiles</strong>; the IDs are in the startup log.
       A mode without a profile is not offered in the Home app.
     </p>
-  </details>
-  <details>
-    <summary>3. Secure the connection (recommended)</summary>
-    <ol>
-      <li>Start the plugin without a certificate fingerprint. The log shows <code>TLS certificate … is NOT verified … set "tlsFingerprint" to AB:CD:…</code>.</li>
-      <li>Copy that value into <strong>Console certificate fingerprint</strong> and restart. The log now shows <code>TLS certificate … pinned</code>.</li>
-    </ol>
-    <p>
-      Every connection is then checked against this certificate, so your API key cannot be sent to an impostor. If the console certificate changes
-      (UniFi OS update, reset), the plugin stops with a <em>fingerprint mismatch</em> error showing the new value: check the change is expected, then update the field.
-    </p>
-  </details>
+    <div class="upa-note">Test each profile from the Protect app first: the plugin can only arm what Protect can arm.</div>
+  </section>
 
-  <h5>Using it in Apple Home</h5>
-  <ul>
-    <li><strong>Arm or disarm</strong> from the security system tile, Control Center, Siri or automations. <strong>Off</strong> disarms every active profile.</li>
-    <li>Turn on the accessory's <strong>notifications</strong>: <em>Triggered</em> arrives as a critical alert.</li>
-    <li>Arming from elsewhere (key fob, schedule, Protect app) is shown in Home within a second.</li>
-    <li>Apple only asks for Face ID, Touch ID or a passcode when the device is <strong>locked</strong>. Protect your devices with a passcode and share the home only with people you trust.</li>
-  </ul>
-
-  <h5>Extra switches <em>(0.6.0-beta)</em></h5>
-  <p>All off by default, under <strong>Extra switches</strong> in the Settings tab:</p>
-  <ul>
-    <li><strong>Arm profiles</strong>: one switch per Protect profile, to reach profiles beyond Home / Away / Night. Disarming from a switch is refused unless you allow it.</li>
-    <li><strong>Panic button</strong>: raises the alarm, through an Alarm Manager webhook trigger if you set one, otherwise by playing every siren. Turning it off never stops a siren.</li>
-    <li><strong>Siren test</strong>: plays the 5-second test sound of every siren.</li>
-  </ul>
-  <p>
-    A switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone can use it.
-    That is why stopping a siren, switching a relay output or disarming from a switch are refused by default.
-  </p>
-
-  <h5>Troubleshooting</h5>
-  <details>
-    <summary>Common log messages</summary>
+  <section class="upa-card upa-green">
+    <h5>Using it in Apple Home</h5>
     <ul>
-      <li><code>API key rejected (HTTP 401/403)</code>: the key was revoked or mistyped. Create a new one in Protect → Integrations.</li>
-      <li><code>Cannot reach the Protect integration API</code>: wrong address, console offline, or a firewall in between.</li>
-      <li><code>Cannot read the arm profiles</code>: Alarm Security is not enabled, or Protect is older than 7.4.</li>
-      <li><code>Arm profile "X" … not found</code>: the mapped title or ID does not exist. Use one of the profiles listed in the same message.</li>
-      <li><code>TLS certificate fingerprint mismatch</code>: the console certificate changed. If expected, copy the new value.</li>
+      <li><strong>Arm or disarm</strong> from the security system tile, Control Center, Siri or automations. <strong>Off</strong> disarms every active profile.</li>
+      <li><strong>Notifications:</strong> turn them on in the accessory settings. <em>Triggered</em> arrives as a critical alert.</li>
+      <li><strong>Arming from elsewhere</strong> (key fob, schedule, Protect app) is shown in Home within a second.</li>
+      <li><strong>Authentication:</strong> Apple asks for Face ID, Touch ID or a passcode only when the device is <strong>locked</strong>. Protect your devices with a passcode and share the home only with people you trust.</li>
     </ul>
-  </details>
-  <details>
-    <summary>Only "Off" is available in the Home app</summary>
-    <p>
-      No profile is mapped to Away, Home or Night: check the <code>Security system modes:</code> log line and the profile mapping.
-      If you changed the mapping, the Home app may keep the old modes: remove the cached security system accessory, restart, then put it back in its room.
-    </p>
-  </details>
-  <details>
-    <summary>The alarm never shows "Triggered"</summary>
-    <p>Check in Protect that the armed profile has triggers. Camera triggers need person detection.</p>
-  </details>
-  <details>
-    <summary>Reporting a bug</summary>
-    <p>
-      Turn on <strong>Log raw websocket messages</strong>, reproduce the problem and attach the relevant log lines to an issue.
-      Remove your API key, IP addresses, MAC addresses and device names first. Report security issues privately, as described in the security policy.
-    </p>
-  </details>
+  </section>
 
-  <h5>Links</h5>
-  <ul>
-    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme" target="_blank" rel="noopener noreferrer">Full documentation (README)</a>, with the configuration reference</li>
-    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog and release notes</a></li>
-    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues" target="_blank" rel="noopener noreferrer">Report a bug or ask a question</a></li>
-    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/security/policy" target="_blank" rel="noopener noreferrer">Security policy</a></li>
-  </ul>
-  <p class="small">This plugin is not affiliated with Ubiquiti and is not a certified alarm system.</p>
+  <section class="upa-card upa-purple">
+    <h5>Extra switches <span class="upa-badge">0.6.0-beta</span></h5>
+    <p>All off by default, under <strong>Extra switches</strong> in the Settings tab.</p>
+    <ul>
+      <li><strong>Arm profiles:</strong> one switch per Protect profile, to reach profiles beyond Home / Away / Night. Disarming from a switch is refused unless you allow it.</li>
+      <li><strong>Panic button:</strong> raises the alarm, through an Alarm Manager webhook trigger if you set one, otherwise by playing every siren. Turning it off never stops a siren.</li>
+      <li><strong>Siren test:</strong> plays the 5-second test sound of every siren.</li>
+    </ul>
+    <div class="upa-note">
+      A switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone can use it.
+      That is why stopping a siren, switching a relay output or disarming from a switch are refused by default.
+    </div>
+  </section>
+
+  <section class="upa-card upa-orange">
+    <h5>Troubleshooting</h5>
+    <table class="upa-table">
+      <thead><tr><th>Log message</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><code>API key rejected (HTTP 401/403)</code></td><td>The key was revoked or mistyped. Create a new one in Protect → Integrations.</td></tr>
+        <tr><td><code>Cannot reach the Protect integration API</code></td><td>Wrong address, console offline, or a firewall in between.</td></tr>
+        <tr><td><code>Cannot read the arm profiles</code></td><td>Alarm Security is not enabled, or Protect is older than 7.4.</td></tr>
+        <tr><td><code>Arm profile "X" … not found</code></td><td>The mapped title or ID does not exist. Use one listed in the same message.</td></tr>
+        <tr><td><code>TLS certificate fingerprint mismatch</code></td><td>The console certificate changed (update, reset). If expected, copy the new value.</td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>Only "Off" is available in the Home app</summary>
+      <p>No profile is mapped to Away, Home or Night: check the <code>Security system modes:</code> log line and the mapping. If you changed the mapping, remove the cached security system accessory, restart, then put it back in its room.</p>
+    </details>
+    <details>
+      <summary>The alarm never shows "Triggered"</summary>
+      <p>Check in Protect that the armed profile has triggers. Camera triggers need person detection.</p>
+    </details>
+    <details>
+      <summary>Reporting a bug</summary>
+      <p>Turn on <strong>Log raw websocket messages</strong>, reproduce the problem and attach the relevant log lines to an issue. Remove your API key, IP and MAC addresses and device names first. Report security issues privately, as described in the security policy.</p>
+    </details>
+  </section>
+
+  <section class="upa-card upa-grey">
+    <h5>Links</h5>
+    <div class="upa-links">
+      <a class="btn btn-sm btn-outline-secondary" href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
+      <a class="btn btn-sm btn-outline-secondary" href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+      <a class="btn btn-sm btn-outline-secondary" href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues" target="_blank" rel="noopener noreferrer">Report a bug</a>
+      <a class="btn btn-sm btn-outline-secondary" href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/security/policy" target="_blank" rel="noopener noreferrer">Security policy</a>
+    </div>
+  </section>
+
+  <p class="upa-footer">Not affiliated with Ubiquiti. Not a certified alarm system.</p>
 </div>
 
 <script src="ui.js"></script>

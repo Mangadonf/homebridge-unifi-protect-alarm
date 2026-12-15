@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0-beta.4 (2026-12-15)
+- Plugin settings page: the logo is back at the top (shipped with the plugin, no image loaded from the internet), with the installed version. The Support tab is laid out in coloured sections, with numbered setup steps and a troubleshooting table.
+
 ## 0.6.0-beta.3 (2026-12-15)
 Includes the 0.5.4 documentation change (OpenSSF Best Practices badge).
 
