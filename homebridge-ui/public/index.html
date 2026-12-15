@@ -1,0 +1,122 @@
+<!-- homebridge-unifi-protect-alarm: plugin settings page in the Homebridge UI.
+     "Settings" shows the standard form built from config.schema.json; "Support" shows this static user guide.
+     Static content only: no external script, no inline event handler. The tab logic is in ui.js. -->
+<style>
+  [hidden] { display: none !important; }
+  #pageSupport h5 { margin-top: 1.25rem; }
+  #pageSupport details { margin-bottom: 0.5rem; }
+  #pageSupport summary { cursor: pointer; font-weight: 600; }
+  #pageSupport details > :not(summary) { margin-left: 1rem; }
+  #pageSupport code { white-space: nowrap; }
+</style>
+
+<div id="menuWrapper" class="btn-group w-100 mb-3" role="group" aria-label="Plugin settings menu" hidden>
+  <button type="button" class="btn btn-primary" id="menuSettings" aria-pressed="true">Settings</button>
+  <button type="button" class="btn btn-outline-primary" id="menuSupport" aria-pressed="false" aria-controls="pageSupport">Support</button>
+</div>
+
+<div id="pageSupport" hidden>
+  <p>
+    This plugin brings the <strong>UniFi Protect alarm</strong> (Alarm Security, Protect 7.4 or later) into Apple Home as a native security system,
+    with optional SuperLink sensors, sirens and relays. It talks only to your own console, with the official Protect integration API and an API key.
+    For cameras, doorbells and other Protect devices, use
+    <a href="https://github.com/hjdhjd/homebridge-unifi-protect" target="_blank" rel="noopener noreferrer">homebridge-unifi-protect</a> alongside it.
+  </p>
+
+  <h5>Getting started</h5>
+  <details open>
+    <summary>1. Prepare UniFi Protect</summary>
+    <ol>
+      <li>In Protect, open <strong>Settings → Alarm Security</strong> and choose Protect as the alarm manager. Protect creates the <strong>Away</strong> and <strong>Night</strong> arm profiles.</li>
+      <li>For each profile, set the triggers (sensors, and cameras with person detection), the exit and entry delays and the actions (sirens, notifications, relays).</li>
+      <li>Optional: add a <strong>Home</strong> (or "Stay") profile to get the HomeKit <em>Home</em> mode.</li>
+      <li>Create an API key in <strong>Settings → Integrations → Create API Key</strong>. Copy it: it is shown only once.</li>
+    </ol>
+    <p>Test each profile from the Protect app first: the plugin can only arm what Protect can arm.</p>
+  </details>
+  <details>
+    <summary>2. Configure the plugin</summary>
+    <ol>
+      <li>In the <strong>Settings</strong> tab, enter the <strong>Console address</strong> (IP or host name, no <code>https://</code>) and the <strong>Protect API key</strong>, then save.</li>
+      <li>Run the plugin in a <strong>child bridge</strong> (plugin menu → Bridge Settings), so another plugin can never take your alarm down.</li>
+      <li>Restart the plugin and check the log for <code>Connected to UniFi Protect</code> and the <code>Security system modes:</code> line.</li>
+    </ol>
+    <p>
+      Profiles are matched to HomeKit modes by name: <em>Away</em> (Away, Absence), <em>Home</em> (Home, Stay, Domicile, Maison) and <em>Night</em> (Night, Nuit, Sleep).
+      Otherwise, enter the exact title or ID of each profile under <strong>Arm profiles</strong>; the IDs are printed in the log at startup.
+      A mode without a profile is not offered in the Home app.
+    </p>
+  </details>
+  <details>
+    <summary>3. Secure the connection (recommended)</summary>
+    <ol>
+      <li>Start the plugin without a certificate fingerprint. The log shows <code>TLS certificate … is NOT verified … set "tlsFingerprint" to AB:CD:…</code>.</li>
+      <li>Copy that value into <strong>Console certificate fingerprint</strong> and restart. The log now shows <code>TLS certificate … pinned</code>.</li>
+    </ol>
+    <p>
+      Every connection is then checked against this certificate, so your API key cannot be sent to an impostor. If the console certificate changes
+      (UniFi OS update, reset), the plugin stops with a <em>fingerprint mismatch</em> error showing the new value: check the change is expected, then update the field.
+    </p>
+  </details>
+
+  <h5>Using it in Apple Home</h5>
+  <ul>
+    <li><strong>Arm or disarm</strong> from the security system tile, Control Center, Siri or automations. <strong>Off</strong> disarms every active profile.</li>
+    <li>Turn on the accessory's <strong>notifications</strong>: <em>Triggered</em> arrives as a critical alert.</li>
+    <li>Arming from elsewhere (key fob, schedule, Protect app) is shown in Home within a second.</li>
+    <li>Apple only asks for Face ID, Touch ID or a passcode when the device is <strong>locked</strong>. Protect your devices with a passcode and share the home only with people you trust.</li>
+  </ul>
+
+  <h5>Extra switches <em>(0.6.0-beta)</em></h5>
+  <p>All off by default, under <strong>Extra switches</strong> in the Settings tab:</p>
+  <ul>
+    <li><strong>Arm profiles</strong>: one switch per Protect profile, to reach profiles beyond Home / Away / Night. Disarming from a switch is refused unless you allow it.</li>
+    <li><strong>Panic button</strong>: raises the alarm, through an Alarm Manager webhook trigger if you set one, otherwise by playing every siren. Turning it off never stops a siren.</li>
+    <li><strong>Siren test</strong>: plays the 5-second test sound of every siren.</li>
+  </ul>
+  <p>
+    A switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone can use it.
+    That is why stopping a siren, switching a relay output or disarming from a switch are refused by default.
+  </p>
+
+  <h5>Troubleshooting</h5>
+  <details>
+    <summary>Common log messages</summary>
+    <ul>
+      <li><code>API key rejected (HTTP 401/403)</code>: the key was revoked or mistyped. Create a new one in Protect → Integrations.</li>
+      <li><code>Cannot reach the Protect integration API</code>: wrong address, console offline, or a firewall in between.</li>
+      <li><code>Cannot read the arm profiles</code>: Alarm Security is not enabled, or Protect is older than 7.4.</li>
+      <li><code>Arm profile "X" … not found</code>: the mapped title or ID does not exist. Use one of the profiles listed in the same message.</li>
+      <li><code>TLS certificate fingerprint mismatch</code>: the console certificate changed. If expected, copy the new value.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Only "Off" is available in the Home app</summary>
+    <p>
+      No profile is mapped to Away, Home or Night: check the <code>Security system modes:</code> log line and the profile mapping.
+      If you changed the mapping, the Home app may keep the old modes: remove the cached security system accessory, restart, then put it back in its room.
+    </p>
+  </details>
+  <details>
+    <summary>The alarm never shows "Triggered"</summary>
+    <p>Check in Protect that the armed profile has triggers. Camera triggers need person detection.</p>
+  </details>
+  <details>
+    <summary>Reporting a bug</summary>
+    <p>
+      Turn on <strong>Log raw websocket messages</strong>, reproduce the problem and attach the relevant log lines to an issue.
+      Remove your API key, IP addresses, MAC addresses and device names first. Report security issues privately, as described in the security policy.
+    </p>
+  </details>
+
+  <h5>Links</h5>
+  <ul>
+    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm#readme" target="_blank" rel="noopener noreferrer">Full documentation (README)</a>, with the configuration reference</li>
+    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog and release notes</a></li>
+    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues" target="_blank" rel="noopener noreferrer">Report a bug or ask a question</a></li>
+    <li><a href="https://github.com/Mangadonf/homebridge-unifi-protect-alarm/security/policy" target="_blank" rel="noopener noreferrer">Security policy</a></li>
+  </ul>
+  <p class="small">This plugin is not affiliated with Ubiquiti and is not a certified alarm system.</p>
+</div>
+
+<script src="ui.js"></script>
