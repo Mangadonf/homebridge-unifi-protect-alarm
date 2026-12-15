@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased (next 0.6.0-beta)
+## 0.6.0-beta.3 (2026-12-15)
+Includes the 0.5.4 documentation change (OpenSSF Best Practices badge).
+
 - **Settings and Support tabs** in the Homebridge UI plugin settings: **Settings** shows the usual configuration form, **Support** a short user guide (getting started, using it in Apple Home, extra switches, troubleshooting) and links to the README, changelog, issues and security policy. Static page only: no server script, no new dependency, no network request.
+
+## 0.5.4 (2026-12-15)
+Documentation only, no change in behaviour:
+- README: OpenSSF Best Practices badge (passing).
 
 ## 0.6.0-beta.2 (2026-12-15)
 Same security fixes as 0.5.3.
