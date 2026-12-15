@@ -80,3 +80,14 @@ test('lists SuperLink devices, skips endpoints the console lacks, and sends sire
     ['/v1/relays/r1/outputs/2/activate', '{"state":"on"}'],
   ]);
 });
+
+test('decodeUpdatePacket: a deflated frame larger than 16 MB is refused', () => {
+  const { decodeUpdatePacket: decode } = require('../lib/protect/client');
+  const bomb = require('node:zlib').deflateSync(Buffer.alloc(17 * 1024 * 1024));
+  const header = Buffer.alloc(8);
+  header.writeUInt8(1, 0);
+  header.writeUInt8(3, 1);
+  header.writeUInt8(1, 2);
+  header.writeUInt32BE(bomb.length, 4);
+  require('node:assert/strict').throws(() => decode(Buffer.concat([header, bomb])), RangeError);
+});
