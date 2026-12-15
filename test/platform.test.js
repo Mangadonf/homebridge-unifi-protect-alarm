@@ -96,3 +96,17 @@ test('handlers are sensor accessories for sensors', () => {
   platform.addDevice(P.environmentalSensor());
   assert.ok(platform.handlers.get('env1') instanceof SensorAccessory);
 });
+
+test('numeric and list settings are checked at runtime, not only by the UI form', () => {
+  const { platform, logs } = makePlatform({ refreshInterval: 0, momentaryResetSeconds: 'x', excludeDevices: 'siren1' });
+  assert.equal(platform.config.refreshInterval, 300);
+  assert.equal(platform.config.momentaryResetSeconds, 30);
+  assert.deepEqual(platform.config.excludeDevices, []);
+  for (const key of ['refreshInterval', 'momentaryResetSeconds', 'excludeDevices']) {
+    assert.ok(logs.some(([l, m]) => l === 'warn' && m.includes(key)), key);
+  }
+  const ok = makePlatform({ refreshInterval: '120', momentaryResetSeconds: 10 });
+  assert.equal(ok.platform.config.refreshInterval, 120);
+  assert.equal(ok.platform.config.momentaryResetSeconds, 10);
+  assert.ok(!ok.logs.some(([l]) => l === 'warn'));
+});

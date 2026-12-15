@@ -74,3 +74,14 @@ test('helpers', () => {
   assert.deepStrictEqual(splitHost('[fe80::1]:8443'), { hostname: 'fe80::1', port: 8443 });
   assert.strictEqual(normaliseFingerprint('aa:bb'), 'AABB');
 });
+
+test('no pin and no certificate: still warns that TLS is not verified', async () => {
+  const srv = require('node:net').createServer((s) => s.destroy());
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const warnings = [];
+  const c = new ProtectClient({ host: `127.0.0.1:${srv.address().port}`, apiKey: 'k', verifySsl: false, log: { ...log, warn: (m) => warnings.push(m) } });
+  await c.secureTransport();
+  assert.match(warnings[0], /NOT verified/);
+  c.agent.destroy();
+  srv.close();
+});

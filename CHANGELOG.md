@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0-beta.2 (2026-12-15)
+Same security fixes as 0.5.3.
+
+## 0.5.3 (2026-12-15)
+Security fixes, from an audit of the whole repository:
+- **Relay outputs are read-only by default.** A HomeKit switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone could switch a relay that drives a gate, a door strike or a siren. Switching an output from HomeKit is now refused (the switch snaps back). Set `relayOutputsControl: true` to allow it. Relay inputs (contact sensors) are unchanged.
+- Legacy backend: a compressed websocket frame can no longer expand beyond 16 MB, so a malicious console or an attacker on an unverified TLS connection cannot exhaust Homebridge's memory.
+- Without `tlsFingerprint`, the "TLS certificate is NOT verified" warning is now also logged when the certificate cannot be read at startup.
+- `refreshInterval`, `momentaryResetSeconds` and `excludeDevices` are now checked at startup, not only by the Homebridge UI form: an invalid value (for example `refreshInterval: 0`, which polled the console without pause) falls back to the default with a warning.
+
 ## 0.6.0-beta.1 (2026-12-14)
 Includes the 0.5.2 security fix (siren switches no longer stop a siren by default).
 
