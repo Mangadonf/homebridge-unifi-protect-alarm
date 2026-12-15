@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4 (2026-12-15)
+Documentation only, no change in behaviour:
+- README: OpenSSF Best Practices badge (passing).
+
 ## 0.5.3 (2026-12-15)
 Security fixes, from an audit of the whole repository:
 - **Relay outputs are read-only by default.** A HomeKit switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone could switch a relay that drives a gate, a door strike or a siren. Switching an output from HomeKit is now refused (the switch snaps back). Set `relayOutputsControl: true` to allow it. Relay inputs (contact sensors) are unchanged.
