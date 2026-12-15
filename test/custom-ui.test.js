@@ -54,7 +54,7 @@ test('ui.js builds no HTML and makes no request', () => {
 });
 
 // Minimal DOM and homebridge object, enough to run ui.js.
-function loadUi(plugin = { installedVersion: '0.6.0-beta.4' }) {
+function loadUi(plugin = { installedVersion: '0.6.0-beta.4' }, options = {}) {
   const elements = {};
   const el = (id) => {
     const classes = new Set();
@@ -74,25 +74,34 @@ function loadUi(plugin = { installedVersion: '0.6.0-beta.4' }) {
   };
   ['menuWrapper', 'menuSettings', 'menuSupport', 'pageSupport', 'pluginVersion'].forEach(el);
   const calls = [];
+  const updates = [];
   let ready;
   const homebridge = {
     plugin,
     addEventListener: (type, fn) => { if (type === 'ready') ready = fn; },
     showSchemaForm: () => calls.push('show'),
     hideSchemaForm: () => calls.push('hide'),
+    showSpinner: () => calls.push('spinner'),
+    hideSpinner: () => calls.push('/spinner'),
+    getPluginConfig: async () => {
+      if (options.failConfig) throw new Error('offline');
+      return options.config ?? [{ platform: 'UniFiProtectAlarm', host: 'h', apiKey: 'k' }];
+    },
+    updatePluginConfig: async (config) => { updates.push(config); calls.push('update'); return config; },
   };
   const document = { getElementById: (id) => elements[id] || null };
   vm.runInNewContext(uiJs, { homebridge, document });
-  return { elements, calls, ready: () => ready() };
+  return { elements, calls, updates, ready: () => ready() };
 }
 
-test('opens on Settings, with the standard form shown', () => {
-  const { elements, calls, ready } = loadUi();
+test('opens on Settings, with the standard form shown', async () => {
+  const { elements, calls, updates, ready } = loadUi();
   assert.deepEqual(calls, [], 'nothing happens before the UI is ready');
-  ready();
+  await ready();
   assert.equal(elements.menuWrapper.hidden, false);
   assert.equal(elements.pageSupport.hidden, true);
   assert.deepEqual(calls, ['show']);
+  assert.deepEqual(updates, [], 'an existing configuration is left alone');
   assert.equal(elements.menuSettings.getAttribute('aria-pressed'), 'true');
   assert.ok(elements.menuSettings.classList.contains('btn-primary'));
   assert.ok(elements.menuSupport.classList.contains('btn-outline-primary'));
@@ -123,4 +132,21 @@ test('shows the installed version as text, and ignores anything that is not a ve
     assert.equal(bad.elements.pluginVersion.hidden, true);
     assert.equal(bad.elements.pluginVersion.textContent, undefined);
   }
+});
+
+test('first use: creates an empty block so that the form appears, without saving', async () => {
+  const { calls, updates, ready } = loadUi(undefined, { config: [] });
+  await ready();
+  assert.equal(JSON.stringify(updates), JSON.stringify([[{ platform: 'UniFiProtectAlarm', name: 'UniFi Protect Alarm' }]]));
+  assert.deepEqual(calls, ['show', 'update', 'spinner', '/spinner']);
+  assert.doesNotMatch(uiJs, /savePluginConfig/, 'only the user saves');
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'config.schema.json'), 'utf8'));
+  assert.match(uiJs, new RegExp(`'${schema.pluginAlias}'`));
+});
+
+test('a failed config read leaves the tabs working', async () => {
+  const { elements, calls, ready } = loadUi(undefined, { failConfig: true });
+  await ready();
+  assert.equal(elements.menuWrapper.hidden, false);
+  assert.deepEqual(calls, ['show']);
 });

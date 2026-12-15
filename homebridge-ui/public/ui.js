@@ -6,6 +6,7 @@
 'use strict';
 
 (() => {
+  const PLATFORM = 'UniFiProtectAlarm';
   const TABS = { settings: 'menuSettings', support: 'menuSupport' };
 
   function paintTabs(active) {
@@ -40,11 +41,27 @@
     badge.hidden = false;
   }
 
-  homebridge.addEventListener('ready', () => {
+  // The Homebridge UI draws the form only once a config block exists. On first use (plugin not configured yet), create an empty
+  // block: nothing is written to config.json until the user presses Save. Homebridge UI 5.x does not redraw by itself after that,
+  // so toggle its spinner once to make it redraw, and the form appears.
+  async function prepareFirstUse() {
+    const config = await homebridge.getPluginConfig();
+    if (!Array.isArray(config) || config.length > 0) return;
+    await homebridge.updatePluginConfig([{ platform: PLATFORM, name: 'UniFi Protect Alarm' }]);
+    homebridge.showSpinner();
+    homebridge.hideSpinner();
+  }
+
+  homebridge.addEventListener('ready', async () => {
     showVersion();
     document.getElementById(TABS.settings).addEventListener('click', showSettings);
     document.getElementById(TABS.support).addEventListener('click', showSupport);
     document.getElementById('menuWrapper').hidden = false;
     showSettings();
+    try {
+      await prepareFirstUse();
+    } catch {
+      // Leave the page as it is: the form shows as soon as a configuration exists.
+    }
   });
 })();
