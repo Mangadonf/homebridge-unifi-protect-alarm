@@ -246,7 +246,7 @@ test('siren switch turns itself off when a timed run ends (duration in ms)', () 
 test('relay: outputs are switches, inputs are contact sensors', async () => {
   const calls = [];
   const client = { setRelayOutput: async (...a) => calls.push(a) };
-  const { acc, h } = make(RelayAccessory, P.relay(), {}, client);
+  const { acc, h } = make(RelayAccessory, P.relay(), { relayOutputsControl: true }, client);
   assert.deepEqual(acc.serviceKeys(), ['ContactSensor/in-1', 'Switch/out-1', 'Switch/out-2']);
   assert.equal(acc.getServiceById(S.Switch, 'out-1').get(C.On), false);
   assert.equal(acc.getServiceById(S.Switch, 'out-2').get(C.On), true);
@@ -255,6 +255,17 @@ test('relay: outputs are switches, inputs are contact sensors', async () => {
   assert.deepEqual(calls, [['relay1', 1, true]]);
   h.update({ inputs: [{ id: 1, name: 'Gate open', state: 'on' }] });
   assert.equal(acc.getServiceById(S.ContactSensor, 'in-1').get(C.ContactSensorState), C.ContactSensorState.CONTACT_NOT_DETECTED);
+});
+
+test('relay outputs are read-only by default (a switch needs no authentication)', async () => {
+  const calls = [];
+  const client = { setRelayOutput: async (...a) => calls.push(a) };
+  const { acc, platform } = make(RelayAccessory, P.relay(), {}, client);
+  const out = acc.getServiceById(S.Switch, 'out-1').getCharacteristic(C.On);
+  await assert.rejects(out.setHandler(true), (e) => e instanceof HapStatusError && e.hapStatus === -70412);
+  await assert.rejects(out.setHandler(false), HapStatusError);
+  assert.deepEqual(calls, []);
+  assert.ok(platform.logs.some(([l, m]) => l === 'warn' && m.includes('relayOutputsControl')));
 });
 
 /* Alarm Hub --------------------------------------------------------------- */

@@ -50,6 +50,7 @@
       "exposeSirens": { "title": "Sirens (switch)", "type": "boolean", "default": true },
       "sirenSwitchCanStop": { "title": "Allow stopping a siren from its switch", "type": "boolean", "default": false, "description": "Off by default. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), so anyone who can talk to Siri at home could silence the alarm. Stop it by disarming the alarm (which asks for authentication) or in the Protect app." },
       "exposeRelays": { "title": "SuperLink relays (outputs = switches, inputs = contact sensors)", "type": "boolean", "default": true },
+      "relayOutputsControl": { "title": "Allow switching relay outputs from HomeKit", "type": "boolean", "default": false, "description": "Off by default: relay outputs are shown read-only. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), and a relay may drive a gate, a door strike or a siren.", "condition": { "functionBody": "return model.exposeRelays !== false;" } },
       "exposeAlarmHubZones": { "title": "Alarm Hub wired zones", "type": "boolean", "default": true },
       "sirenDuration": { "title": "Siren duration (s)", "type": "integer", "default": 30, "oneOf": [ { "title": "5 s", "enum": [5] }, { "title": "10 s", "enum": [10] }, { "title": "20 s", "enum": [20] }, { "title": "30 s", "enum": [30] } ] },
       "momentaryResetSeconds": { "title": "Duration of a momentary detection (glass break), in s", "type": "integer", "default": 30, "minimum": 5 },
@@ -68,7 +69,7 @@
       "unmappedProfileMode", "triggerOnEntryDelay"
     ] },
     { "type": "fieldset", "title": "SuperLink accessories", "expandable": true, "items": [
-      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "sirenSwitchCanStop", "exposeRelays", "exposeAlarmHubZones", "momentaryResetSeconds",
+      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "sirenSwitchCanStop", "exposeRelays", "relayOutputsControl", "exposeAlarmHubZones", "momentaryResetSeconds",
       { "key": "excludeDevices", "type": "array", "items": [ "excludeDevices[]" ] }
     ] },
     { "type": "fieldset", "title": "Advanced", "expandable": true, "items": ["refreshInterval", "debug"] }

@@ -226,6 +226,7 @@ Also recommended:
 | `sirenDuration` | 5 \| 10 \| 20 \| 30 | `30` | How long a siren plays when switched on from HomeKit, in seconds. |
 | `sirenSwitchCanStop` | boolean | `false` | Allow turning a siren switch off to stop the siren. Off by default: a switch needs no authentication, so Siri on a HomePod or a locked iPhone could silence an alarm. |
 | `exposeRelays` | boolean | `true` | Expose relay outputs (switches) and inputs (contact sensors). |
+| `relayOutputsControl` | boolean | `false` | Allow switching relay outputs from HomeKit. Off by default: outputs are read-only, because a switch needs no authentication and a relay may drive a gate, a door strike or a siren. |
 | `exposeAlarmHubZones` | boolean | `true` | Expose Alarm Hub wired zones. |
 | `momentaryResetSeconds` | integer ≥ 5 | `30` | How long a momentary detection (glass break) stays active. |
 | `excludeDevices` | string[] | `[]` | IDs, MAC addresses or names of devices to hide. |
@@ -285,7 +286,7 @@ The plugin cannot change any of this. It cannot add a Face ID prompt in an unloc
 | Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled |
 | Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status |
 | Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens |
-| Relay | Outputs as switches, inputs as contact sensors |
+| Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system |
 
