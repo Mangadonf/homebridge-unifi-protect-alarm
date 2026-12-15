@@ -1,0 +1,106 @@
+'use strict';
+// Plugin settings page in the Homebridge UI (homebridge-ui/public): Settings and Support tabs.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const publicDir = path.join(root, 'homebridge-ui', 'public');
+const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+const uiJs = fs.readFileSync(path.join(publicDir, 'ui.js'), 'utf8');
+
+test('config.schema.json turns the custom UI on and keeps the schema form', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'config.schema.json'), 'utf8'));
+  assert.equal(schema.customUi, true);
+  assert.equal(schema.customUiPath, undefined, 'default homebridge-ui folder');
+  assert.ok(schema.schema && schema.layout, 'the Settings tab shows the standard form');
+});
+
+test('the custom UI ships in the npm package, without a server script', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.ok(pkg.files.includes('homebridge-ui'));
+  assert.equal(fs.existsSync(path.join(root, 'homebridge-ui', 'server.js')), false);
+  assert.equal(pkg.dependencies['@homebridge/plugin-ui-utils'], undefined);
+});
+
+test('index.html loads only its own script and has no inline handler', () => {
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]);
+  assert.deepEqual(scripts.map((a) => a.trim()), ['src="ui.js"']);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i, 'no inline event handler');
+  assert.doesNotMatch(html, /javascript:/i);
+  assert.doesNotMatch(html, /<(iframe|object|embed|form)\b/i);
+});
+
+test('every link opens in a new tab without opener and points to https', () => {
+  const links = [...html.matchAll(/<a\b([^>]*)>/gi)].map((m) => m[1]);
+  assert.ok(links.length >= 4);
+  for (const attrs of links) {
+    assert.match(attrs, /href="https:\/\/[^"]+"/, attrs);
+    assert.match(attrs, /target="_blank"/, attrs);
+    assert.match(attrs, /rel="noopener noreferrer"/, attrs);
+  }
+});
+
+test('ui.js builds no HTML and makes no request', () => {
+  assert.doesNotMatch(uiJs, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|fetch\(|XMLHttpRequest|WebSocket|import\(/);
+});
+
+// Minimal DOM and homebridge object, enough to run ui.js.
+function loadUi() {
+  const elements = {};
+  const el = (id) => {
+    const classes = new Set();
+    const attrs = {};
+    const listeners = {};
+    return (elements[id] = {
+      hidden: true,
+      classList: {
+        toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
+        contains: (c) => classes.has(c),
+      },
+      setAttribute: (k, v) => { attrs[k] = v; },
+      getAttribute: (k) => attrs[k],
+      addEventListener: (type, fn) => { listeners[type] = fn; },
+      click: () => listeners.click(),
+    });
+  };
+  ['menuWrapper', 'menuSettings', 'menuSupport', 'pageSupport'].forEach(el);
+  const calls = [];
+  let ready;
+  const homebridge = {
+    addEventListener: (type, fn) => { if (type === 'ready') ready = fn; },
+    showSchemaForm: () => calls.push('show'),
+    hideSchemaForm: () => calls.push('hide'),
+  };
+  const document = { getElementById: (id) => elements[id] || null };
+  vm.runInNewContext(uiJs, { homebridge, document });
+  return { elements, calls, ready: () => ready() };
+}
+
+test('opens on Settings, with the standard form shown', () => {
+  const { elements, calls, ready } = loadUi();
+  assert.deepEqual(calls, [], 'nothing happens before the UI is ready');
+  ready();
+  assert.equal(elements.menuWrapper.hidden, false);
+  assert.equal(elements.pageSupport.hidden, true);
+  assert.deepEqual(calls, ['show']);
+  assert.equal(elements.menuSettings.getAttribute('aria-pressed'), 'true');
+  assert.ok(elements.menuSettings.classList.contains('btn-primary'));
+  assert.ok(elements.menuSupport.classList.contains('btn-outline-primary'));
+});
+
+test('Support hides the form and shows the guide; Settings brings the form back', () => {
+  const { elements, calls, ready } = loadUi();
+  ready();
+  elements.menuSupport.click();
+  assert.equal(elements.pageSupport.hidden, false);
+  assert.equal(calls.at(-1), 'hide');
+  assert.equal(elements.menuSupport.getAttribute('aria-pressed'), 'true');
+  assert.equal(elements.menuSettings.getAttribute('aria-pressed'), 'false');
+  elements.menuSettings.click();
+  assert.equal(elements.pageSupport.hidden, true);
+  assert.equal(calls.at(-1), 'show');
+  assert.ok(elements.menuSettings.classList.contains('btn-primary'));
+});

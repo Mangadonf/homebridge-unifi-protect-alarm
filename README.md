@@ -144,6 +144,8 @@ npm install homebridge-unifi-protect-alarm
 
 ## Step 3: configure
 
+*(0.6.0-beta)* In the Homebridge UI, the plugin settings open on two tabs: **Settings**, the configuration form, and **Support**, a short user guide (getting started, Apple Home, troubleshooting) with links to this page, the changelog and the issues.
+
 The minimum configuration needs only the console address and the API key:
 
 ```json
