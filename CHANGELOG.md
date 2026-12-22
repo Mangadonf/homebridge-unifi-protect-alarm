@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-22)
+Stable release, same code as 0.6.0-beta.5. New since 0.5.4:
+- **Settings and Support tabs** in the Homebridge UI plugin settings: the usual configuration form, and a short user guide. Static page only: no server script, no new dependency, no network request.
+- **Device health** (`deviceHealth`, on by default): offline devices, low batteries and tampering are logged once when they change, and an offline sensor shows as **Fault** in Home. With `offlineDeviceFault` (off by default), the security system also shows **Fault** while a device is offline.
+- **Arm profile switches** (`profileSwitches`, off by default): one switch per Protect arm profile.
+- **Panic button** (`panicSwitch`) and **siren test** (`sirenTestSwitch`), both off by default. They follow the official API documentation and have **not** been tested on real SuperLink hardware.
+
 ## 0.6.0-beta.5 (2026-12-16)
 - Plugin settings page: on a first install (no configuration yet), the Settings tab now shows the configuration form. Before, it stayed empty because the Homebridge UI only draws the form once a configuration exists. The page now creates an empty one in the window; nothing is written to config.json until you press Save.
 
