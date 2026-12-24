@@ -113,7 +113,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 | UniFi Protect | **7.4 or later**, with **Alarm Security** enabled. Older versions: see `alarmBackend: "legacy"`. |
 | Console | Any console running Protect: UNVR, UNVR Pro, UDM / UDM Pro / UDM SE, UCG, Cloud Key Gen2+… |
 | Homebridge | 1.8 or later; 2.x supported |
-| Node.js | 20, 22, 24 or 26 |
+| Node.js | 20 (20.18 or later), 22 (22.10 or later), 24 or 26 |
 | Apple Home | A **home hub** (Apple TV or HomePod) for remote control, notifications and automations |
 
 ## Step 1: prepare UniFi Protect
@@ -172,7 +172,7 @@ Then open the Home app. The security system appears in the Homebridge bridge's d
 | HomeKit mode | Matching profile names |
 |---|---|
 | Away | `Away`, `Absence`, `Absent`, `Armed Away` |
-| Home | `Home`, `Stay`, `Domicile`, `Maison`, `Present` |
+| Home | `Home`, `Stay`, `Domicile`, `Maison`, `Present`, `Présent` |
 | Night | `Night`, `Nuit`, `Sleep` |
 
 If there is a single profile, it is used for Away. Otherwise, map the profiles explicitly with their exact title or ID; the IDs are printed in the log at startup:
@@ -319,7 +319,7 @@ The panic button and the siren test use every siren on the console that is not i
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system |
 
-Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Every sensor also reports tampering, low battery and whether it is online.
+Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Contact, motion, glass break, leak, smoke and CO services also report tampering, low battery and, when the sensor is offline, a **Fault**. Temperature, humidity and light services only show whether the sensor is online.
 
 **Before your SuperLink hardware is validated:** if a device shows the wrong services, enable `debug`, restart Homebridge and open an [issue](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues) with the `[device]` line of that device (one JSON line per device, logged at startup) and the `[ws events]` lines logged while you trigger it. Remove the MAC address and names first.
 
@@ -333,7 +333,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - **Real-time updates** come from the official websockets (`subscribe/updates`, `subscribe/devices`, `subscribe/events`). Polling is a safety net: every 60 s while the websocket is up, every 10 s while it is down, plus a full device resync every `refreshInterval`.
 - **Rate limit:** calls are serialised and spaced at least 150 ms apart, and retried up to 4 times on HTTP 429.
 - **Unknown states** reported by Protect are logged once and treated as disarmed.
-- **Accessory cleanup:** devices that no longer exist in Protect are removed from HomeKit at startup.
+- **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away, or at the next full resync. Accessories you turn off or exclude in the settings are removed at the next restart.
 
 ## Troubleshooting
 
@@ -348,6 +348,13 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `Cannot read the arm profiles… Alarm Security` | Alarm Security is not enabled in Protect, or Protect is older than 7.4. |
 | `Arm profile "X" (mode …) not found` | The mapped title or ID does not exist. Use one of the profiles listed in the same message. |
 | `rate limited, retrying` (debug) | Normal during startup bursts; handled automatically. |
+| `stopping a siren from HomeKit is off (sirenSwitchCanStop)` | Expected: a siren switch can start a siren, not stop it. Disarm the alarm or use the Protect app, or set `sirenSwitchCanStop`. |
+| `switching a relay output from HomeKit is off (relayOutputsControl)` | Expected: relay outputs are read-only by default. Use the Protect app, or set `relayOutputsControl`. |
+| `disarming from a switch is off (profileSwitchesDisarm)` | Expected: disarm with the security system, or set `profileSwitchesDisarm`. |
+| `"panicWebhookId" must be the ID…: panic button disabled` | Paste only the trigger ID, not the whole webhook URL. |
+| `no siren on the console and no "panicWebhookId" set` | The panic button has nothing to trigger: add a siren, or set `panicWebhookId`. |
+| `"refreshInterval"` or `"momentaryResetSeconds" must be a number of seconds…` | The value is invalid or too low, so the default is used. Correct it in the settings. |
+| `<device>: offline`, `low battery` or `tampering detected` | Device health: check that device in Protect. Logged once per change; turn it off with `deviceHealth`. |
 | `websocket down (…), retrying in N s` | Console rebooting or unreachable. The plugin reconnects automatically. |
 
 **Only "Off" is available in the Home app.** No profile is mapped to Away, Home or Night: check the `Security system modes:` log line and the mapping. If you changed the mapping, the Home app may keep the old list of modes in cache. Remove the security system accessory (Homebridge UI → Settings → Remove single cached accessory), restart, then add it to its room again.

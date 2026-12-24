@@ -129,6 +129,14 @@
     </div>
   </section>
 
+  <section class="upa-card upa-blue">
+    <h5>Device health</h5>
+    <ul>
+      <li>Offline devices, low batteries and tampering are logged once when they change, and an offline sensor shows as a <strong>Fault</strong> in Home. On by default.</li>
+      <li>To also show a fault on the security system while a device is offline, turn it on under <strong>Device health</strong> in the Settings tab.</li>
+    </ul>
+  </section>
+
   <section class="upa-card upa-orange">
     <h5>Troubleshooting</h5>
     <table class="upa-table">
@@ -139,6 +147,7 @@
         <tr><td><code>Cannot read the arm profiles</code></td><td>Alarm Security is not enabled, or Protect is older than 7.4.</td></tr>
         <tr><td><code>Arm profile "X" … not found</code></td><td>The mapped title or ID does not exist. Use one listed in the same message.</td></tr>
         <tr><td><code>TLS certificate fingerprint mismatch</code></td><td>The console certificate changed (update, reset). If expected, copy the new value.</td></tr>
+        <tr><td><code>… from HomeKit is off</code>, <code>disarming from a switch is off</code></td><td>Expected: these actions are refused by default. The option that allows each one is named in the message.</td></tr>
       </tbody>
     </table>
     <details>
