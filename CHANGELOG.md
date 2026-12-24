@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 (2026-12-24)
+Documentation only, no change in behaviour:
+- README: the troubleshooting table covers the messages added in 0.5.2, 0.5.3 and 0.6.0 (actions refused from a switch, panic button, invalid values, device health).
+- README: corrected when removed devices leave HomeKit, which services report tampering, low battery and faults, and the minimum Node.js versions.
+- Support tab: new **Device health** section, and the messages for actions refused by default.
+
 ## 0.6.0 (2026-12-22)
 Stable release, same code as 0.6.0-beta.5. New since 0.5.4:
 - **Settings and Support tabs** in the Homebridge UI plugin settings: the usual configuration form, and a short user guide. Static page only: no server script, no new dependency, no network request.
