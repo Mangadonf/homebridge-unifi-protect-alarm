@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/github/license/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&color=0559C9&label=license)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/blob/main/LICENSE)
 
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/Mangadonf/homebridge-unifi-protect-alarm/codeql.yml?branch=main&style=for-the-badge&labelColor=555&logo=github&logoColor=white&label=CodeQL)](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/Mangadonf/homebridge-unifi-protect-alarm?style=for-the-badge&labelColor=555&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/Mangadonf/homebridge-unifi-protect-alarm)
+[![OpenSSF Scorecard](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.scorecard.dev%2Fprojects%2Fgithub.com%2FMangadonf%2Fhomebridge-unifi-protect-alarm%3Fbadge%3D1&query=%24.score&style=for-the-badge&labelColor=555&color=97CA00&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/Mangadonf/homebridge-unifi-protect-alarm)
 [![OpenSSF Best Practices](https://img.shields.io/cii/level/18219?style=for-the-badge&labelColor=555&label=OpenSSF%20Best%20Practices)](https://www.bestpractices.dev/projects/18219)
 
 ## Arm, disarm and get alerts from your UniFi Protect alarm right in Apple Home, with [Homebridge](https://homebridge.io).
