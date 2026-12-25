@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (2026-12-25)
+Documentation only, no change in behaviour:
+- README: the OpenSSF Scorecard badge shows the score again. It displayed "invalid repo path" because the Scorecard API kept serving an outdated error for this repository; the badge now reads the published score in a way that avoids it.
+
 ## 0.6.1 (2026-12-24)
 Documentation only, no change in behaviour:
 - README: the troubleshooting table covers the messages added in 0.5.2, 0.5.3 and 0.6.0 (actions refused from a switch, panic button, invalid values, device health).
