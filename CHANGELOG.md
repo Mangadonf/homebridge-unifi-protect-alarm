@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.5 (2026-12-27)
+- Security: `ws` updated from 8.23.2 to 8.23.4, which fixes two denial-of-service vulnerabilities (GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525). No change in behaviour.
+
 ## 0.6.4 (2026-12-27)
 - Firmware of devices and of the security system: Home could keep showing `0.0` with 0.6.3. The version is now restored as soon as Homebridge starts, and a new version makes Apple Home read the accessories again.
 
