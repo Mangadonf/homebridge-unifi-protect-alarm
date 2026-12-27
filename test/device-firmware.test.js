@@ -8,7 +8,7 @@ const { sensor } = require('./helpers/payloads');
 const { firmwareVersion: _none, ...entry } = sensor(); // the official API sends no firmwareVersion
 
 async function sync(device, consoleInfo) {
-  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, unregisterPlatformAccessories() {} };
+  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, updatePlatformAccessories() {}, unregisterPlatformAccessories() {} };
   const platform = new UniFiProtectAlarmPlatform(quietLog([]), { host: '192.0.2.1', apiKey: 'k' }, api);
   platform.consoleInfo = consoleInfo;
   platform.client = { listDevices: async () => [device] };
@@ -33,4 +33,26 @@ test('a firmware version reported by the device itself wins', async () => {
 test('no version known: firmware left alone', async () => {
   const { shown } = await sync(entry, undefined);
   assert.equal(shown(), undefined);
+});
+
+test('a cached accessory shows its last known version at once after a restart', async () => {
+  const { platform } = await sync(entry, { version: '7.4.119' });
+  const accessory = platform.handlers.get(entry.id).accessory;
+  const char = accessory.getService(S.AccessoryInformation).getCharacteristic(C.FirmwareRevision);
+  char.value = '0'; // what Homebridge does before it hands over a cached accessory
+  char.props = undefined;
+  platform.configureAccessory(accessory);
+  assert.equal(char.value, '7.4.119');
+  assert.match(char.props.description, /7\.4\.119/); // raises the bridge configuration number when the version changes
+});
+
+test('the cache is saved only when the version changes', async () => {
+  const { platform } = await sync(entry, { version: '7.4.119' });
+  const saved = [];
+  platform.api.updatePlatformAccessories = (list) => saved.push(...list);
+  await platform.syncDevices();
+  assert.equal(saved.length, 0);
+  platform.consoleInfo = { version: '7.5.0' };
+  await platform.syncDevices();
+  assert.equal(saved.length, 1);
 });

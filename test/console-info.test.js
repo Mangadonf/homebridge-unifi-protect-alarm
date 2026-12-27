@@ -9,7 +9,7 @@ const { hap, Service: S, Characteristic: C, FakeAccessory, quietLog } = require(
 
 function makePlatform(client, config = {}) {
   const logs = [];
-  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, unregisterPlatformAccessories() {} };
+  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, updatePlatformAccessories() {}, unregisterPlatformAccessories() {} };
   const platform = new UniFiProtectAlarmPlatform(quietLog(logs), { host: '192.0.2.1', apiKey: 'k', ...config }, api);
   platform.client = client;
   return { platform, logs };

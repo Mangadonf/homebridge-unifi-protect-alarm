@@ -32,7 +32,7 @@ function extra(Cls, cfg = {}, sirens = ['s1', 's2']) {
 
 function makePlatform(config = {}) {
   const logs = [];
-  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, unregisterPlatformAccessories() {} };
+  const api = { hap, on() {}, platformAccessory: FakeAccessory, registerPlatformAccessories() {}, updatePlatformAccessories() {}, unregisterPlatformAccessories() {} };
   const platform = new UniFiProtectAlarmPlatform(quietLog(logs), { host: '192.0.2.1', apiKey: 'k', ...config }, api);
   return { platform, logs };
 }
