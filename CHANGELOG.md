@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.3 (2026-12-27)
 - Sensors, sirens, relays and hubs show the UniFi Protect version as their firmware in Home, like the security system, instead of `0.0`. The official API does not report the firmware of each device.
 
 ## 0.6.2 (2026-12-25)
