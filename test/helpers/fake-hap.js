@@ -37,6 +37,10 @@ class FakeCharacteristic {
     this.getHandler = fn;
     return this;
   }
+  updateValue(value) {
+    this.value = value;
+    return this;
+  }
   setProps(props) {
     this.props = props;
     return this;
@@ -138,7 +142,7 @@ function quietLog(sink = []) {
 function fakePlatform(cfg = {}, client = {}) {
   const { DEFAULTS } = require('../../lib/settings');
   const logs = [];
-  return { api: { hap }, cfg: { ...DEFAULTS, ...cfg }, client, log: quietLog(logs), logs };
+  return { api: { hap, updatePlatformAccessories() {} }, cfg: { ...DEFAULTS, ...cfg }, client, log: quietLog(logs), logs };
 }
 
 module.exports = { hap, Service, Characteristic, FakeAccessory, HapStatusError, fakePlatform, quietLog };
