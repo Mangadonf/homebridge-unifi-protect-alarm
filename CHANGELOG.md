@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.6 (2026-12-28)
+- Names: a device renamed in Protect is now renamed in HomeKit too, live and at startup, as are its services, relay outputs and inputs, and Alarm Hub zones. Before, a device kept the name it had when Homebridge first saw it. A service renamed in the Home app keeps that name. Home may keep the name it stored when the accessory was added: rename it there in that case.
+
 ## 0.6.5 (2026-12-27)
 - Security: `ws` updated from 8.23.2 to 8.23.4, which fixes two denial-of-service vulnerabilities (GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525). No change in behaviour.
 
