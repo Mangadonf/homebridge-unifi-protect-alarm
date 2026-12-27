@@ -11,6 +11,7 @@ function makePlatform(config = {}) {
   const registered = [];
   const api = {
     hap,
+    updatePlatformAccessories() {},
     on() {},
     platformAccessory: FakeAccessory,
     registerPlatformAccessories: (_p, _n, accs) => registered.push(...accs),
