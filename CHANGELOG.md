@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Sensors, sirens, relays and hubs show the UniFi Protect version as their firmware in Home, like the security system, instead of `0.0`. The official API does not report the firmware of each device.
+
 ## 0.6.2 (2026-12-25)
 Documentation only, no change in behaviour:
 - README: the OpenSSF Scorecard badge shows the score again. It displayed "invalid repo path" because the Scorecard API kept serving an outdated error for this repository; the badge now reads the published score in a way that avoids it.
