@@ -236,7 +236,7 @@ test('health changes are logged once each: offline, low battery, tampering', () 
 
 test('offlineDeviceFault: an offline device shows a fault on the security system', () => {
   const { platform } = makePlatform({ offlineDeviceFault: true });
-  const controller = Object.assign(new EventEmitter(), { validTargets: [1, 3], state: { current: 3, target: 3, fault: false } });
+  const controller = Object.assign(new EventEmitter(), { validTargets: [1, 3], state: { known: true, current: 3, target: 3, fault: false } });
   platform.security = new SecuritySystemAccessory(platform, new FakeAccessory('Alarm', 'uuid:alarm'), controller);
   const svc = platform.security.service;
   platform.addDevice(P.entrySensor());
