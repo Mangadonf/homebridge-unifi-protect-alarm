@@ -67,6 +67,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 | **Arming…** | exit delay running (profile state `arming`) |
 | **Triggered**, with critical notification | intrusion confirmed (`breached`), optionally as soon as the entry delay starts (`breaching`) |
 | Mode changes made elsewhere (key fob, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
+| **No Response** | the alarm state has not been read yet, for example when Homebridge starts while the console is offline |
 | **Fault** status | console unreachable; optionally, a device offline (`offlineDeviceFault`) |
 | **Tampered** status | any sensor or Alarm Hub reports tampering |
 
@@ -200,9 +201,9 @@ UniFi consoles use a **self-signed certificate**. Without extra configuration, t
    ```
 3. Restart. The log now shows `TLS certificate of 192.168.1.1 pinned`.
 
-From then on, **every** connection (HTTP and websockets) is checked against this certificate. If it does not match, the plugin sends nothing and stops with an error.
+From then on, **every** connection (HTTP and websockets) is checked against this certificate. If it does not match, the plugin sends nothing, logs an error and tries again later (every minute at most). A console that is offline when Homebridge starts is handled the same way: no restart is needed.
 
-> **When the console certificate changes** (UniFi OS update, factory reset, new console), the plugin stops with a *fingerprint mismatch* error that shows the new value. Check that the change is expected, then update `tlsFingerprint`.
+> **When the console certificate changes** (UniFi OS update, factory reset, new console), the plugin logs a *fingerprint mismatch* error that shows the new value, and the alarm shows **No Response**. Check that the change is expected, then update `tlsFingerprint`.
 >
 > To check the fingerprint independently, run `openssl s_client -connect 192.168.1.1:443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256` from a trusted computer.
 
@@ -333,7 +334,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - **Real-time updates** come from the official websockets (`subscribe/updates`, `subscribe/devices`, `subscribe/events`). Polling is a safety net: every 60 s while the websocket is up, every 10 s while it is down, plus a full device resync every `refreshInterval`.
 - **Rate limit:** calls are serialised and spaced at least 150 ms apart, and retried up to 4 times on HTTP 429.
 - **Unknown states** reported by Protect are logged once and treated as disarmed.
-- **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away, or at the next full resync. Accessories you turn off or exclude in the settings are removed at the next restart.
+- **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away, or at the next full resync. Accessories you turn off or exclude in the settings are removed at the next restart. Nothing is removed while the console cannot be read: accessories keep their rooms and automations.
 
 ## Troubleshooting
 
@@ -342,6 +343,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `Missing "host" or "apiKey" in config` | Fill in both fields. |
 | `"host" must be an IP address or host name…` | Remove `https://`, any path, or `user@` from `host`. |
 | `TLS certificate … is NOT verified` | Not an error, but your API key is exposed on the network: [pin the certificate](#step-4-secure-the-connection-recommended). |
+| `cannot read the console certificate… Retrying until it succeeds` | The console is offline or still booting. The plugin connects by itself once it is back. |
 | `TLS certificate fingerprint mismatch` | The console certificate changed. If expected (update, reset), copy the new value into `tlsFingerprint`. If not, investigate your network. |
 | `API key rejected (HTTP 401/403)` | Key revoked or mistyped. Create a new one in Protect → Integrations. |
 | `Cannot reach the Protect integration API` | Wrong address, console offline, or a firewall between Homebridge and the console. |
@@ -358,6 +360,8 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `websocket down (…), retrying in N s` | Console rebooting or unreachable. The plugin reconnects automatically. |
 
 **Only "Off" is available in the Home app.** No profile is mapped to Away, Home or Night: check the `Security system modes:` log line and the mapping. If you changed the mapping, the Home app may keep the old list of modes in cache. Remove the security system accessory (Homebridge UI → Settings → Remove single cached accessory), restart, then add it to its room again.
+
+**The security system shows "No Response".** The plugin has not been able to read the alarm since it started, so it does not guess. Check the log for one of the errors above; the state appears as soon as the console answers.
 
 **The alarm never shows "Triggered".** Check in Protect that the armed profile has triggers. A profile without triggers can be armed but never trips. Camera triggers need person detection.
 

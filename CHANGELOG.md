@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.8 (2026-12-28)
+Homebridge starting while the console is offline or still booting (found in the Homebridge plugin review):
+- Accessories are only removed after a complete device list from the console. Before, a failed list at startup removed every sensor, siren, relay and Alarm Hub, with their rooms and automations. Devices of a family the console answers with "not found" (HTTP 404) are kept too, and an answer that is not a list counts as a failure.
+- The security system shows **No Response** until the arm profiles have been read once. Before, it showed "Off", even when armed. Arm profile switches do the same, and are no longer removed when the profiles cannot be read.
+- With `tlsFingerprint`, the plugin tries again until the console answers with the pinned certificate (after 5 s, then every minute at most). Before, one failed connection at startup stopped it until a restart. Still nothing is sent before the certificate has been checked.
+- Stopping Homebridge while a websocket is connecting no longer raises an unhandled error.
+
 ## 0.6.7 (2026-12-28)
 No change in behaviour, same code as 0.6.6:
 - Republished because npmjs.com showed no README for 0.6.3 to 0.6.6, although the README was in the package.

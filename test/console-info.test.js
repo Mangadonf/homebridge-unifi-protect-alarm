@@ -16,7 +16,7 @@ function makePlatform(client, config = {}) {
 }
 
 function makeSecurity(platform) {
-  const controller = Object.assign(new EventEmitter(), { validTargets: [1, 3], state: { current: 3, target: 3 } });
+  const controller = Object.assign(new EventEmitter(), { validTargets: [1, 3], state: { known: true, current: 3, target: 3 } });
   const acc = new FakeAccessory('Alarm', 'uuid:alarm');
   const security = new SecuritySystemAccessory(platform, acc, controller);
   return { security, info: acc.getService(S.AccessoryInformation) };

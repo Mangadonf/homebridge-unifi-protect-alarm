@@ -41,6 +41,10 @@ class FakeCharacteristic {
     this.value = value;
     return this;
   }
+  sendEventNotification(value) {
+    this.notified = value;
+    return this.updateValue(value);
+  }
   setProps(props) {
     this.props = props;
     return this;
