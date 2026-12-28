@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.7 (2026-12-28)
+No change in behaviour, same code as 0.6.6:
+- Republished because npmjs.com showed no README for 0.6.3 to 0.6.6, although the README was in the package.
+
 ## 0.6.6 (2026-12-28)
 - Names: a device renamed in Protect is now renamed in HomeKit too, live and at startup, as are its services, relay outputs and inputs, and Alarm Hub zones. Before, a device kept the name it had when Homebridge first saw it. A service renamed in the Home app keeps that name. Home may keep the name it stored when the accessory was added: rename it there in that case.
 
