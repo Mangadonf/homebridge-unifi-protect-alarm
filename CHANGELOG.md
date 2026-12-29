@@ -10,6 +10,8 @@ Smoke and CO alarms, following the official Protect 7.4 API description. Not yet
 - The end of a detector fault no longer hides its end of life, and the other way round. An unknown alarm type is written to the log.
 - An alarm that is already over when the plugin hears of it now shows for a moment (`momentaryResetSeconds`). Before, it was not shown at all.
 
+README: the **Certified by Homebridge** badge now comes first.
+
 ## 0.6.13 (2026-12-29)
 A wrong setting no longer stops Homebridge (found in the Homebridge plugin review):
 - `host`: a typing mistake such as `192.168.1.300`, or a port above 65535, made Homebridge stop at every start. The plugin now reports it in the log and stays disabled until the setting is corrected.
