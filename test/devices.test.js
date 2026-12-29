@@ -188,6 +188,34 @@ test('a smoke alarm already over when it arrives shows for a moment', withTimers
   assert.equal(shown(), true);
 }));
 
+test('a new alarm reported by the sensor only (event lost) shows as smoke', withTimers(({ h, tick, shown }) => {
+  const { h: old } = make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: 1 })); // read at startup: may be old
+  old.update({ alarmTriggeredAt: 1 });
+  tick(5000);
+  assert.equal(old.smoke, false);
+  h.update({ alarmTriggeredAt: 6 });
+  h.onEvent(danger('e1', null, 'CO')); // the event says which alarm
+  tick(5000);
+  assert.deepEqual([h.smoke, h.co], [false, true]);
+  h.onEvent(danger('e1', 7, 'CO'));
+  h.update({ alarmTriggeredAt: null });
+  h.update({ alarmTriggeredAt: 8 });
+  tick(5000);
+  assert.deepEqual([h.smoke, h.co], [true, false]);
+  tick(31_000);
+  h.update({ alarmTriggeredAt: null });
+  assert.equal(shown(), false);
+}));
+
+test('alarm types: letter case does not matter, unknown ones are logged', () => {
+  const { h, platform } = make(SensorAccessory, P.smokeSensor());
+  h.onEvent(danger('e1', null, 'Smoke'));
+  h.onEvent(danger('e2', null, 'co'));
+  assert.deepEqual([h.smoke, h.co], [true, true]);
+  h.onEvent(danger('e3', null, 'heat\n'));
+  assert.ok(platform.logs.some(([l, m]) => l === 'warn' && m.includes('unknown alarm type "heat?"')));
+});
+
 test('after a cut of the event stream, an alarm lasts while the sensor reports it, else an hour', withTimers(({ h, tick, shown }) => {
   h.eventsInterrupted(); // no alarm: nothing to do
   h.onEvent(danger('e1'));
@@ -214,6 +242,11 @@ test('smoke detector faults show as StatusFault', () => {
   assert.equal(acc.getService(S.CarbonMonoxideSensor).get(C.StatusFault), C.StatusFault.GENERAL_FAULT);
   h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 1, end: 2 });
   assert.equal(acc.getService(S.SmokeSensor).get(C.StatusFault), C.StatusFault.NO_FAULT);
+  // End of life and fault are separate.
+  h.onEvent({ type: 'sensorSmokeEndOfLife', device: 'smoke1', start: 3 });
+  h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 3 });
+  h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 3, end: 4 });
+  assert.equal(acc.getService(S.SmokeSensor).get(C.StatusFault), C.StatusFault.GENERAL_FAULT);
 });
 
 test('glass break is momentary', () => {

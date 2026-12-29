@@ -5,6 +5,8 @@ Smoke and CO alarms, following the official Protect 7.4 API description. Not yet
 - An alarm now shows in Home until Protect says that it is over. Before, it went back to normal after 15 minutes, even when the smoke was still there.
 - The state of the sensor (`alarmTriggeredAt`) also ends the alarm, in case the end event was lost. After a cut of the connection, an alarm that the sensor never reported clears after an hour.
 - When two alarms overlap on the same detector, Home shows the alarm until both are over.
+- An alarm that starts while the connection is cut is now shown as smoke once the sensor reports it.
+- The end of a detector fault no longer hides its end of life, and the other way round. An unknown alarm type is written to the log.
 - An alarm that is already over when the plugin hears of it now shows for a moment (`momentaryResetSeconds`). Before, it was not shown at all.
 
 ## 0.6.13 (2026-12-29)
