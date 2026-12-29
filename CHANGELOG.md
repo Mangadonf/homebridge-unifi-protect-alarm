@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11 (2026-12-29)
+Documentation only, no change in behaviour:
+- README and Support tab: the SuperLink siren is now validated on real hardware.
+- README and Support tab: the Action Button (USL-Button) and the key fob act in Protect. Their presses are not available in Home.
+
 ## 0.6.10 (2026-12-29)
 Documentation only, no change in behaviour:
 - README: **Certified by Homebridge** badge. It shows the result of the latest automatic Homebridge check.

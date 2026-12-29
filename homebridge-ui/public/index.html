@@ -121,10 +121,11 @@
       <li>Adopt the SuperLink gateway and its devices in Protect first. They then appear in Home by themselves, with the name they have in Protect.</li>
       <li><strong>Services follow Protect:</strong> a door, window or garage mount gives a contact sensor, a leak mount a leak sensor. Changes and new names in Protect reach Home without a restart.</li>
       <li><strong>Old name in Home?</strong> Home may keep the name it stored when the accessory was added: rename it there.</li>
+      <li><strong>Key fob and Action Button:</strong> choose what they do in Protect. Their presses are not available in Home, but when they arm or disarm, the security system shows it.</li>
       <li><strong>Hide a device:</strong> turn off its type under <strong>SuperLink accessories</strong>, or add its name, ID or MAC address to the devices to hide.</li>
     </ul>
     <div class="upa-note">
-      Tested on real hardware: door (Entry) and Environmental sensors. Leak detection, the other sensors, sirens, relays and the Alarm Hub follow the
+      Tested on real hardware: door (Entry) and Environmental sensors, and the SuperLink siren. Leak detection, the other sensors, PoE sirens, relays and the Alarm Hub follow the
       official API documentation and are not tested on real hardware yet: test them before you rely on them.
     </div>
   </section>
@@ -137,7 +138,7 @@
       <li><strong>Panic button:</strong> raises the alarm, through an Alarm Manager webhook trigger if you set one, otherwise by playing every siren. Turning it off never stops a siren.</li>
       <li><strong>Siren test:</strong> plays the 5-second test sound of every siren.</li>
     </ul>
-    <p>The panic button and the siren test have not been tested on a real siren yet.</p>
+    <p>The panic button and the siren test have not been tested on real hardware yet.</p>
     <div class="upa-note">
       A switch, unlike the security system, needs no Face ID, Touch ID or unlock: Siri on a HomePod or a locked iPhone can use it.
       That is why stopping a siren, switching a relay output or disarming from a switch are refused by default.

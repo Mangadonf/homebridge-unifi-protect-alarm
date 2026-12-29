@@ -29,7 +29,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 
 > **Built with AI, openly.** This plugin was vibe-coded with [Claude](https://claude.ai) (Anthropic). I described the goal, tested every step on my own UniFi setup and reviewed the result, while Claude wrote most of the code, the tests and this documentation. It is used daily at home, but read the code, check the [Security](#security) section and report anything odd.
 
-> **Status:** stable. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4, and so are SuperLink door (Entry) and Environmental sensors behind a SuperLink gateway. The other SuperLink devices and the Alarm Hub follow the official API documentation; reports from real hardware are welcome. See [what has been tested](#superlink-accessories).
+> **Status:** stable. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4, and so are SuperLink door (Entry) and Environmental sensors and the SuperLink siren, behind a SuperLink gateway. The other SuperLink devices and the Alarm Hub follow the official API documentation; reports from real hardware are welcome. See [what has been tested](#superlink-accessories).
 
 ---
 
@@ -67,7 +67,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 | **Home / Away / Night / Off** | one arm profile per mode (auto-detected by name, or mapped explicitly) |
 | **Arming…** | exit delay running (profile state `arming`) |
 | **Triggered**, with critical notification | intrusion confirmed (`breached`), optionally as soon as the entry delay starts (`breaching`) |
-| Mode changes made elsewhere (key fob, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
+| Mode changes made elsewhere (key fob, Action Button, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
 | **No Response** | the alarm state has not been read yet, for example when Homebridge starts while the console is offline |
 | **Fault** status | console unreachable; optionally, a device offline (`offlineDeviceFault`) |
 | **Tampered** status | any sensor or Alarm Hub reports tampering |
@@ -306,7 +306,7 @@ All three are **off by default**. Turn them on under **Extra switches** in the p
   - Anyone, and any automation, that can turn this switch on sets off the alarm. HomeKit does not ask for authentication on a switch, unlike on the security system. Keep it out of scenes, and in a room where "turn on all the switches" will not reach it.
 - **Siren test** (`sirenTestSwitch`): plays the 5-second test sound of every siren (`POST /v1/sirens/{id}/test-sound`), then turns itself off.
 
-The panic button and the siren test use every siren on the console that is not in `excludeDevices`, even when `exposeSirens` is off. They follow the official API documentation and have **not been tested on a real siren** yet.
+The panic button and the siren test use every siren on the console that is not in `excludeDevices`, even when `exposeSirens` is off. They follow the official API documentation and have **not been tested on real hardware** yet, unlike the siren's own switch.
 
 ## SuperLink accessories
 
@@ -319,10 +319,11 @@ Adopt the SuperLink gateway and its devices in UniFi Protect first. They then ap
 | Glass Break | Glass break detection (momentary, shown as a motion sensor) | Not yet |
 | Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled | **Yes** for the Environmental sensor; leak detection not yet |
 | Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status | Not yet |
-| Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens | Not yet |
+| Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens | **Yes** for the SuperLink siren; PoE siren not yet |
 | Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors | Not yet |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type | Not yet |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system | Not yet |
+| Action Button (USL-Button) | Presses are not available in Home. Choose what the button does in Protect (arm, disarm, siren, relay…): when it arms or disarms, the result shows on the security system | Not yet |
 
 Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Contact, motion, glass break, leak, smoke and CO services also report tampering, low battery and, when the sensor is offline, a **Fault**. Temperature, humidity and light services only show whether the sensor is online.
 
@@ -396,10 +397,11 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 
 - PIN-protected profiles are untested. If the console requires the PIN to arm through the API, the action fails and is logged.
 - Smoke and CO arrive as events. If the end-of-alarm event is never received, the state returns to normal after 15 minutes.
-- SuperLink door (Entry) and Environmental sensors are validated on real hardware. Leak detection, Motion, Glass Break and Smoke / CO sensors, sirens, relays and the Alarm Hub are not yet: they follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant).
+- SuperLink door (Entry) and Environmental sensors and the SuperLink siren are validated on real hardware. Leak detection, Motion, Glass Break and Smoke / CO sensors, PoE sirens, relays and the Alarm Hub are not yet: they follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant).
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
-- The panic button and the siren test have not been validated on real sirens yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
+- The panic button and the siren test have not been validated on real hardware yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
+- Presses of a key fob or of an Action Button cannot trigger a HomeKit automation directly: use the resulting alarm state instead.
 - There is no keypad support: the official API does not expose keypads.
 
 ## Security
