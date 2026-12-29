@@ -239,9 +239,9 @@ Also recommended:
 | `exposeRelays` | boolean | `true` | Expose relay outputs (switches) and inputs (contact sensors). |
 | `relayOutputsControl` | boolean | `false` | Allow switching relay outputs from HomeKit. Off by default: outputs are read-only, because a switch needs no authentication and a relay may drive a gate, a door strike or a siren. |
 | `exposeAlarmHubZones` | boolean | `true` | Expose Alarm Hub wired zones. |
-| `momentaryResetSeconds` | integer ≥ 5 | `30` | How long a momentary detection (glass break) stays active. |
+| `momentaryResetSeconds` | integer, 5 to 3600 | `30` | How long a momentary detection (glass break) stays active. |
 | `excludeDevices` | string[] | `[]` | IDs, MAC addresses or names of devices to hide. |
-| `refreshInterval` | integer ≥ 60 | `300` | Full device resynchronisation interval, in seconds. |
+| `refreshInterval` | integer, 60 to 86400 | `300` | Full device resynchronisation interval, in seconds. |
 | `deviceHealth` | boolean | `true` | Log when a device goes offline or comes back, reports a low battery or tampering; an offline sensor shows as a **Fault** in Home. |
 | `offlineDeviceFault` | boolean | `false` | Also show a **Fault** on the security system while any exposed device is offline. |
 | `profileSwitches` | boolean | `false` | One switch per Protect arm profile (on = armed). See [Extra switches](#extra-switches). |
@@ -350,7 +350,8 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | Log message | Cause and fix |
 |---|---|
 | `Missing "host" or "apiKey" in config` | Fill in both fields. |
-| `"host" must be an IP address or host name…` | Remove `https://`, any path, or `user@` from `host`. |
+| `"host" must be a valid IP address or host name…` | Look for a typing mistake (each number of an IP address is 255 at most, a port 65535), and remove `https://`, any path, or `user@`. The plugin stays disabled until then. |
+| `"apiKey" contains a space…` | The key was not copied correctly. Paste it again from Protect. The plugin stays disabled until then. |
 | `TLS certificate … is NOT verified` | Not an error, but your API key is exposed on the network: [pin the certificate](#step-4-secure-the-connection-recommended). |
 | `cannot read the console certificate… Retrying until it succeeds` | The console is offline or still booting. The plugin connects by itself once it is back. |
 | `TLS certificate fingerprint mismatch` | The console certificate changed. If expected (update, reset), copy the new value into `tlsFingerprint`. If not, investigate your network. |
@@ -366,7 +367,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `disarming from a switch is off (profileSwitchesDisarm)` | Expected: disarm with the security system, or set `profileSwitchesDisarm`. |
 | `"panicWebhookId" must be the ID…: panic button disabled` | Paste only the trigger ID, not the whole webhook URL. |
 | `no siren on the console and no "panicWebhookId" set` | The panic button has nothing to trigger: add a siren, or set `panicWebhookId`. |
-| `"refreshInterval"` or `"momentaryResetSeconds" must be a number of seconds…` | The value is invalid or too low, so the default is used. Correct it in the settings. |
+| `"refreshInterval"` or `"momentaryResetSeconds" must be a number of seconds…` | The value is invalid, too low or too high, so the default is used. Correct it in the settings. |
 | `<device>: offline`, `low battery` or `tampering detected` | Device health: check that device in Protect. Logged once per change; turn it off with `deviceHealth`. |
 | `websocket down (…), retrying in N s` | Console rebooting or unreachable. The plugin reconnects automatically. |
 
