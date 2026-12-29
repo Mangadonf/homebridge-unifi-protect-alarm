@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.9 (2026-12-29)
+Documentation only, no change in behaviour:
+- README: SuperLink door (Entry) and Environmental sensors are now validated on real hardware, behind a SuperLink gateway. The SuperLink table says what has been tested and what has not.
+- README: how names and firmware versions follow Protect (0.6.3 to 0.6.6), and the `Device list failed` message.
+- Support tab: new **SuperLink sensors and devices** section.
+
 ## 0.6.8 (2026-12-28)
 Homebridge starting while the console is offline or still booting (found in the Homebridge plugin review):
 - Accessories are only removed after a complete device list from the console. Before, a failed list at startup removed every sensor, siren, relay and Alarm Hub, with their rooms and automations. Devices of a family the console answers with "not found" (HTTP 404) are kept too, and an answer that is not a list counts as a failure.
