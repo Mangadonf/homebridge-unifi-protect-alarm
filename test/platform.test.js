@@ -46,6 +46,21 @@ test('updates for unknown events and other model keys are ignored', () => {
   assert.equal(platform.events.size, 0);
 });
 
+test('an open smoke alarm is not dropped from the open events: its end still clears it', () => {
+  const { platform } = makePlatform();
+  platform.addDevice(P.smokeSensor());
+  platform.onEventMessage(ev('add', { id: 's', type: 'sensorAlarm', device: 'smoke1', start: 1, metadata: { alarmType: { text: 'smoke' } } }));
+  for (let i = 0; i < 600; i++) platform.onEventMessage(ev('add', { id: `m${i}`, type: 'sensorMotion', device: 'none', start: i }));
+  assert.equal(platform.events.size, 500);
+  platform.onEventMessage(ev('update', { id: 's', end: 2 }));
+  assert.equal(platform.handlers.get('smoke1').smoke, false);
+  // A removed event is over too.
+  platform.onEventMessage(ev('add', { id: 'r', type: 'sensorAlarm', device: 'smoke1', start: 1, metadata: { alarmType: { text: 'smoke' } } }));
+  assert.equal(platform.handlers.get('smoke1').smoke, true);
+  platform.onEventMessage(ev('remove', { id: 'r' }));
+  assert.equal(platform.handlers.get('smoke1').smoke, false);
+});
+
 test('open events are capped', () => {
   const { platform } = makePlatform();
   for (let i = 0; i < 600; i++) {

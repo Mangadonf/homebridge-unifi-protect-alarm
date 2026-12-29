@@ -239,7 +239,7 @@ Also recommended:
 | `exposeRelays` | boolean | `true` | Expose relay outputs (switches) and inputs (contact sensors). |
 | `relayOutputsControl` | boolean | `false` | Allow switching relay outputs from HomeKit. Off by default: outputs are read-only, because a switch needs no authentication and a relay may drive a gate, a door strike or a siren. |
 | `exposeAlarmHubZones` | boolean | `true` | Expose Alarm Hub wired zones. |
-| `momentaryResetSeconds` | integer, 5 to 3600 | `30` | How long a momentary detection (glass break) stays active. |
+| `momentaryResetSeconds` | integer, 5 to 3600 | `30` | How long a momentary detection (glass break, or a smoke or CO alarm already over) stays active. |
 | `excludeDevices` | string[] | `[]` | IDs, MAC addresses or names of devices to hide. |
 | `refreshInterval` | integer, 60 to 86400 | `300` | Full device resynchronisation interval, in seconds. |
 | `deviceHealth` | boolean | `true` | Log when a device goes offline or comes back, reports a low battery or tampering; an offline sensor shows as a **Fault** in Home. |
@@ -398,7 +398,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 ## Known limitations
 
 - PIN-protected profiles are untested. If the console requires the PIN to arm through the API, the action fails and is logged.
-- Smoke and CO arrive as events. If the end-of-alarm event is never received, the state returns to normal after 15 minutes.
+- Smoke and CO arrive as events. An alarm shows in Home until Protect says that it is over, however long it lasts. If the connection to the console was cut during the alarm, its end may be lost: the state then returns to normal once the sensor no longer reports the alarm, or after an hour if it never did. An alarm that is already going on when Homebridge starts is not shown.
 - SuperLink door (Entry) and Environmental sensors and the SuperLink siren are validated on real hardware. Leak detection, Motion, Glass Break and Smoke / CO sensors, PoE sirens, relays and the Alarm Hub are not yet: they follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant).
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.

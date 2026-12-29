@@ -202,6 +202,23 @@ test('console offline at startup, pinned certificate: No Response, nothing remov
   assert.equal(logs.filter(([l, m]) => l === 'info' && m.startsWith('Security system modes')).length, 1);
 });
 
+test('the event stream coming back (not its first connection) warns the devices and reads their state again', async (t) => {
+  const con = await fakeConsole({ '/v1/external/arm-profiles': ARMED, '/v1/sensors': [P.smokeSensor()] });
+  t.after(() => con.close());
+  const { platform } = makePlatform({ host: `127.0.0.1:${con.port}`, tlsFingerprint: PIN });
+  t.after(() => platform.stop());
+  await platform.start();
+  let cuts = 0;
+  platform.handlers.get('smoke1').eventsInterrupted = () => cuts++;
+  const lists = () => con.requests.filter((u) => u.endsWith('/v1/sensors')).length;
+  const before = lists();
+  platform.client.emit('eventsSocket', true);
+  assert.equal(cuts, 0);
+  platform.client.emit('eventsSocket', true);
+  assert.equal(cuts, 1);
+  await until(() => lists() === before + 1);
+});
+
 test('wrong certificate at startup: retries without ever sending a request', async (t) => {
   const con = await fakeConsole({}, 0, 'b');
   t.after(() => con.close());
