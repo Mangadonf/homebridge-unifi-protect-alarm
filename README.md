@@ -28,7 +28,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 
 > **Built with AI, openly.** This plugin was vibe-coded with [Claude](https://claude.ai) (Anthropic). I described the goal, tested every step on my own UniFi setup and reviewed the result, while Claude wrote most of the code, the tests and this documentation. It is used daily at home, but read the code, check the [Security](#security) section and report anything odd.
 
-> **Status:** stable. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4.114. SuperLink and Alarm Hub accessories follow the official API documentation; reports from real hardware are welcome.
+> **Status:** stable. Arming, disarming, mode sync and camera triggers are validated on a UNVR running Protect 7.4, and so are SuperLink door (Entry) and Environmental sensors behind a SuperLink gateway. The other SuperLink devices and the Alarm Hub follow the official API documentation; reports from real hardware are welcome. See [what has been tested](#superlink-accessories).
 
 ---
 
@@ -82,6 +82,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 - Automatic reconnection with exponential backoff.
 - Respects the API rate limit (10 requests per second), with automatic retry on HTTP 429.
 - Never shows a state it has not read from the console.
+- Follows Protect: devices added, renamed or removed there are updated in Home without a restart.
 
 **Security**
 - Official API key, no account password (except the optional legacy mode).
@@ -304,25 +305,29 @@ All three are **off by default**. Turn them on under **Extra switches** in the p
   - Anyone, and any automation, that can turn this switch on sets off the alarm. HomeKit does not ask for authentication on a switch, unlike on the security system. Keep it out of scenes, and in a room where "turn on all the switches" will not reach it.
 - **Siren test** (`sirenTestSwitch`): plays the 5-second test sound of every siren (`POST /v1/sirens/{id}/test-sound`), then turns itself off.
 
-The panic button and the siren test use every siren on the console that is not in `excludeDevices`, even when `exposeSirens` is off. They follow the official API documentation and have **not been tested on real SuperLink hardware** yet.
+The panic button and the siren test use every siren on the console that is not in `excludeDevices`, even when `exposeSirens` is off. They follow the official API documentation and have **not been tested on a real siren** yet.
 
 ## SuperLink accessories
 
-| Device | HomeKit services |
-|---|---|
-| Entry Sensor (door, window, garage mount) | Contact sensor, battery, tamper |
-| Motion Sensor | Motion sensor (+ temperature, humidity, light when reported) |
-| Glass Break | Glass break detection (momentary, shown as a motion sensor) |
-| Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled |
-| Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status |
-| Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens |
-| Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors |
-| Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type |
-| Key Fob | No accessory: it drives the alarm, and the result shows on the security system |
+Adopt the SuperLink gateway and its devices in UniFi Protect first. They then appear in Home by themselves, with the name they have in Protect. The gateway itself has no accessory.
+
+| Device | HomeKit services | Tested on real hardware |
+|---|---|---|
+| Entry Sensor (door, window, garage mount) | Contact sensor, battery, tamper | **Yes**, on a door |
+| Motion Sensor | Motion sensor (+ temperature, humidity, light when reported) | Not yet |
+| Glass Break | Glass break detection (momentary, shown as a motion sensor) | Not yet |
+| Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled | **Yes** for the Environmental sensor; leak detection not yet |
+| Smoke / CO | Smoke detector and CO detector; detector faults (smoke, CO, end of life) as **Fault** status | Not yet |
+| Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens | Not yet |
+| Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors | Not yet |
+| Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type | Not yet |
+| Key Fob | No accessory: it drives the alarm, and the result shows on the security system | Not yet |
 
 Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Contact, motion, glass break, leak, smoke and CO services also report tampering, low battery and, when the sensor is offline, a **Fault**. Temperature, humidity and light services only show whether the sensor is online.
 
-**Before your SuperLink hardware is validated:** if a device shows the wrong services, enable `debug`, restart Homebridge and open an [issue](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues) with the `[device]` line of that device (one JSON line per device, logged at startup) and the `[ws events]` lines logged while you trigger it. Remove the MAC address and names first.
+**Tested on real hardware** means in use on the maintainer's own installation, behind a SuperLink gateway. The devices marked "Not yet" follow the official API documentation: test them before you rely on them.
+
+**If a device shows the wrong services**, enable `debug`, restart Homebridge and open an [issue](https://github.com/Mangadonf/homebridge-unifi-protect-alarm/issues) with the `[device]` line of that device (one JSON line per device, logged at startup) and the `[ws events]` lines logged while you trigger it. Remove the MAC address and names first.
 
 Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https://github.com/hjdhjd/homebridge-unifi-protect) for cameras, doorbells and other Protect devices. Both plugins work side by side, each with its own API key. If both expose the same sensors, hide the duplicates in one of them, for example with `excludeDevices` here.
 
@@ -334,6 +339,8 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - **Real-time updates** come from the official websockets (`subscribe/updates`, `subscribe/devices`, `subscribe/events`). Polling is a safety net: every 60 s while the websocket is up, every 10 s while it is down, plus a full device resync every `refreshInterval`.
 - **Rate limit:** calls are serialised and spaced at least 150 ms apart, and retried up to 4 times on HTTP 429.
 - **Unknown states** reported by Protect are logged once and treated as disarmed.
+- **Names:** a device renamed in Protect is renamed in HomeKit too, live or at the next start. A service you renamed in the Home app keeps your name. Home may keep the name it stored when the accessory was added: rename it there in that case.
+- **Firmware:** devices show the UniFi Protect version as their firmware in Home, because the official API does not report the firmware of each device.
 - **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away, or at the next full resync. Accessories you turn off or exclude in the settings are removed at the next restart. Nothing is removed while the console cannot be read: accessories keep their rooms and automations.
 
 ## Troubleshooting
@@ -349,6 +356,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `Cannot reach the Protect integration API` | Wrong address, console offline, or a firewall between Homebridge and the console. |
 | `Cannot read the arm profiles… Alarm Security` | Alarm Security is not enabled in Protect, or Protect is older than 7.4. |
 | `Arm profile "X" (mode …) not found` | The mapped title or ID does not exist. Use one of the profiles listed in the same message. |
+| `Device list failed` | The console did not return its devices. Accessories are kept, and the plugin tries again at the next resync (`refreshInterval`). |
 | `rate limited, retrying` (debug) | Normal during startup bursts; handled automatically. |
 | `stopping a siren from HomeKit is off (sirenSwitchCanStop)` | Expected: a siren switch can start a siren, not stop it. Disarm the alarm or use the Protect app, or set `sirenSwitchCanStop`. |
 | `switching a relay output from HomeKit is off (relayOutputsControl)` | Expected: relay outputs are read-only by default. Use the Protect app, or set `relayOutputsControl`. |
@@ -387,7 +395,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 
 - PIN-protected profiles are untested. If the console requires the PIN to arm through the API, the action fails and is logged.
 - Smoke and CO arrive as events. If the end-of-alarm event is never received, the state returns to normal after 15 minutes.
-- SuperLink sensors, sirens, relays and the Alarm Hub follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant). They have not been validated on real hardware yet.
+- SuperLink door (Entry) and Environmental sensors are validated on real hardware. Leak detection, Motion, Glass Break and Smoke / CO sensors, sirens, relays and the Alarm Hub are not yet: they follow the official Protect API documentation (and the field rules of the `uiprotect` library used by Home Assistant).
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
 - The panic button and the siren test have not been validated on real sirens yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
