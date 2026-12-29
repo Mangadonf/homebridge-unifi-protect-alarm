@@ -207,6 +207,37 @@ test('a new alarm reported by the sensor only (event lost) shows as smoke', with
   assert.equal(shown(), false);
 }));
 
+test('an alarm going on survives a restart of Homebridge, and its end still clears it', () => {
+  const restart = (acc, triggeredAt) => {
+    const platform = fakePlatform();
+    platform.events = new Map();
+    // The cache of Homebridge is JSON.
+    acc.context = JSON.parse(JSON.stringify(acc.context));
+    return { platform, h: new SensorAccessory(platform, acc, P.smokeSensor({ alarmTriggeredAt: triggeredAt })) };
+  };
+  const first = make(SensorAccessory, P.smokeSensor());
+  first.h.onEvent(danger('e1', null, 'CO'));
+  first.h.update({ alarmTriggeredAt: 6 });
+  const { platform, h } = restart(first.acc, 6);
+  assert.deepEqual([h.smoke, h.co], [false, true]);
+  assert.equal(platform.events.get('e1').device, 'smoke1');
+  h.onEvent(danger('e1', 9, 'CO'));
+  assert.equal(h.co, false);
+  // Over, but the sensor keeps the time of the alarm: not shown again.
+  assert.deepEqual([restart(first.acc, 6).h.smoke, restart(first.acc, 6).h.co], [false, false]);
+  // A new alarm while Homebridge was stopped.
+  const later = restart(first.acc, 20).h;
+  assert.equal(later.smoke, true);
+  // Over while Homebridge was stopped.
+  assert.equal(restart(first.acc, null).h.smoke, false);
+});
+
+test('first start with a detector: only a recent alarm time counts', () => {
+  assert.equal(make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: 1 })).h.smoke, false);
+  assert.equal(make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: Date.now() - 60_000 })).h.smoke, true);
+  assert.equal(make(SensorAccessory, P.smokeSensor()).h.smoke, false);
+});
+
 test('alarm types: letter case does not matter, unknown ones are logged', () => {
   const { h, platform } = make(SensorAccessory, P.smokeSensor());
   h.onEvent(danger('e1', null, 'Smoke'));
