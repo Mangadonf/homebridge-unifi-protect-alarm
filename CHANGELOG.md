@@ -12,6 +12,8 @@ Smoke and CO alarms, following the official Protect 7.4 API description. Not yet
 
 README: the **Certified by Homebridge** badge now comes first.
 
+README and Support tab: leak detection with the Environmental sensor is now validated on real hardware.
+
 ## 0.6.13 (2026-12-29)
 A wrong setting no longer stops Homebridge (found in the Homebridge plugin review):
 - `host`: a typing mistake such as `192.168.1.300`, or a port above 65535, made Homebridge stop at every start. The plugin now reports it in the log and stays disabled until the setting is corrected.
