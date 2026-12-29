@@ -343,7 +343,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - **Unknown states** reported by Protect are logged once and treated as disarmed.
 - **Names:** a device renamed in Protect is renamed in HomeKit too, live or at the next start. A service you renamed in the Home app keeps your name. Home may keep the name it stored when the accessory was added: rename it there in that case.
 - **Firmware:** devices show the UniFi Protect version as their firmware in Home, because the official API does not report the firmware of each device.
-- **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away, or at the next full resync. Accessories you turn off or exclude in the settings are removed at the next restart. Nothing is removed while the console cannot be read: accessories keep their rooms and automations.
+- **Accessory cleanup:** a device removed from Protect is removed from HomeKit right away. If the plugin missed the removal (Homebridge was stopped, for example), the accessory is kept, shown as inactive where HomeKit allows it, and removed once the device has been missing from the console's answers for an hour. One incomplete answer, or a console that cannot be read, removes nothing: accessories keep their rooms and automations. Accessories you turn off or exclude in the settings are removed at the next restart.
 
 ## Troubleshooting
 
@@ -359,6 +359,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 | `Cannot read the arm profiles… Alarm Security` | Alarm Security is not enabled in Protect, or Protect is older than 7.4. |
 | `Arm profile "X" (mode …) not found` | The mapped title or ID does not exist. Use one of the profiles listed in the same message. |
 | `Device list failed` | The console did not return its devices. Accessories are kept, and the plugin tries again at the next resync (`refreshInterval`). |
+| `… is missing from the console's device list` | The console answered without this device. Its accessory is kept, and removed if this lasts an hour. Normal if you removed the device from Protect. |
 | `rate limited, retrying` (debug) | Normal during startup bursts; handled automatically. |
 | `stopping a siren from HomeKit is off (sirenSwitchCanStop)` | Expected: a siren switch can start a siren, not stop it. Disarm the alarm or use the Protect app, or set `sirenSwitchCanStop`. |
 | `switching a relay output from HomeKit is off (relayOutputsControl)` | Expected: relay outputs are read-only by default. Use the Protect app, or set `relayOutputsControl`. |

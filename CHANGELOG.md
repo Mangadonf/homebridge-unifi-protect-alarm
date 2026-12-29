@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.12 (2026-12-29)
+Incomplete answers from the console, for example while it restarts:
+- An accessory is no longer removed because its device is missing from one device list. It is kept, shown as offline, and removed once the device has been missing for an hour. Before, one valid but incomplete list removed accessories, with their rooms and automations. A device removed in Protect still disappears right away, and so do accessories hidden in the settings, at the next restart.
+- An empty list of arm profiles counts as a failed read. Before, the security system showed "Off", even when armed, and the arm profile switches were removed.
+- A connection cut in the middle of an answer is now an error. Before, the plugin waited forever: the regular check of the alarm stopped without showing a fault, and a cut at startup could stop the plugin from starting.
+
 ## 0.6.11 (2026-12-29)
 Documentation only, no change in behaviour:
 - README and Support tab: the SuperLink siren is now validated on real hardware.
