@@ -138,4 +138,21 @@ const alarmHub = (o = {}) => ({
   ...o,
 });
 
-module.exports = { sensor, entrySensor, motionSensor, environmentalSensor, smokeSensor, glassBreakSensor, siren, relay, alarmHub };
+/** Action Button (USL-Button): a fob with a single button. */
+const actionButton = (o = {}) => ({
+  id: 'button1',
+  modelKey: 'fob',
+  state: 'DISCONNECTED',
+  name: 'Bedside button',
+  mac: '0A0B0C0D0E0F',
+  awayState: 'RECENTLY_SEEN',
+  buttonLabels: 'securityActions',
+  featureFlags: { buttons: ['main'], hasKeypad: false },
+  wirelessConnectionState: wireless(100),
+  ...o,
+});
+
+const keyFob = (o = {}) =>
+  actionButton({ id: 'fob1', name: 'Key fob', featureFlags: { buttons: ['arm', 'night', 'disarm', 'panic', 'right', 'left'], hasKeypad: false }, ...o });
+
+module.exports = { actionButton, keyFob, sensor, entrySensor, motionSensor, environmentalSensor, smokeSensor, glassBreakSensor, siren, relay, alarmHub };

@@ -77,7 +77,11 @@ test('which devices are exposed', () => {
   assert.equal(platform.wants(P.relay()), false);
   assert.equal(platform.wants(P.alarmHub()), true);
   assert.equal(platform.wants(P.alarmHub({ isAlarmHub: false })), false); // plain link station
-  assert.equal(platform.wants({ id: 'f', modelKey: 'fob' }), false);
+  assert.equal(platform.wants(P.actionButton()), true);
+  assert.equal(platform.wants(P.keyFob()), true);
+  assert.equal(platform.wants(P.keyFob({ featureFlags: { buttons: ['arm'], hasKeypad: true } })), false); // keypad: no event for its keys
+  assert.equal(makePlatform({ exposeButtons: false }).platform.wants(P.actionButton()), false);
+  assert.equal(platform.wants({ id: 'v', modelKey: 'viewer' }), false);
 });
 
 test('debug logs the raw payload of each new device', () => {

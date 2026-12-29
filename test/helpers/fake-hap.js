@@ -9,6 +9,8 @@ const CONSTANTS = {
   LeakDetected: { LEAK_NOT_DETECTED: 0, LEAK_DETECTED: 1 },
   SmokeDetected: { SMOKE_NOT_DETECTED: 0, SMOKE_DETECTED: 1 },
   CarbonMonoxideDetected: { CO_LEVELS_NORMAL: 0, CO_LEVELS_ABNORMAL: 1 },
+  ProgrammableSwitchEvent: { SINGLE_PRESS: 0, DOUBLE_PRESS: 1, LONG_PRESS: 2 },
+  ServiceLabelNamespace: { DOTS: 0, ARABIC_NUMERALS: 1 },
   ChargingState: { NOT_CHARGING: 0, CHARGING: 1, NOT_CHARGEABLE: 2 },
 };
 
@@ -81,6 +83,9 @@ class FakeService {
   }
   updateCharacteristic(type, value) {
     return this.setCharacteristic(type, value);
+  }
+  addLinkedService(svc) {
+    (this.linked ??= []).push(svc);
   }
   /** Test helper: current value of a characteristic. */
   get(type) {

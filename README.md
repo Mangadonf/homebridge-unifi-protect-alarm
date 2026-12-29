@@ -76,7 +76,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 
 **Device health**: offline devices, low batteries and tampering are logged when they change, and an offline sensor shows as a **Fault** in Home.
 
-**Accessories** (optional): door, window and garage contacts, motion, glass break, leak, smoke and CO, temperature, humidity and light, sirens, relays and Alarm Hub wired zones. See [SuperLink accessories](#superlink-accessories).
+**Accessories** (optional): door, window and garage contacts, motion, glass break, leak, smoke and CO, temperature, humidity and light, sirens, relays, Alarm Hub wired zones, Action Button and key fobs. See [SuperLink accessories](#superlink-accessories).
 
 **Reliability**
 - Real-time updates over the official websockets, with polling as a safety net.
@@ -238,6 +238,7 @@ Also recommended:
 | `sirenSwitchCanStop` | boolean | `false` | Allow turning a siren switch off to stop the siren. Off by default: a switch needs no authentication, so Siri on a HomePod or a locked iPhone could silence an alarm. |
 | `exposeRelays` | boolean | `true` | Expose relay outputs (switches) and inputs (contact sensors). |
 | `relayOutputsControl` | boolean | `false` | Allow switching relay outputs from HomeKit. Off by default: outputs are read-only, because a switch needs no authentication and a relay may drive a gate, a door strike or a siren. |
+| `exposeButtons` | boolean | `true` | Expose the Action Button and key fobs as programmable switches. |
 | `exposeAlarmHubZones` | boolean | `true` | Expose Alarm Hub wired zones. |
 | `momentaryResetSeconds` | integer ≥ 5 | `30` | How long a momentary detection (glass break) stays active. |
 | `excludeDevices` | string[] | `[]` | IDs, MAC addresses or names of devices to hide. |
@@ -322,8 +323,10 @@ Adopt the SuperLink gateway and its devices in UniFi Protect first. They then ap
 | Siren (SuperLink / PoE) | Switch (play; stop only with `sirenSwitchCanStop`), battery for wireless sirens | **Yes** for the SuperLink siren; PoE siren not yet |
 | Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors | Not yet |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type | Not yet |
-| Key Fob | No accessory: it drives the alarm, and the result shows on the security system | Not yet |
-| Action Button (USL-Button) | Presses are not available in Home. Choose what the button does in Protect (arm, disarm, siren, relay…): when it arms or disarms, the result shows on the security system | Not yet |
+| Action Button (USL-Button) | Programmable switch: each press can start a HomeKit automation. Battery | Not yet |
+| Key Fob | One programmable switch per button, battery. Keypads are not exposed | Not yet |
+
+**Action Button and key fob.** In the Home app, open the button and choose what each press does: a scene, a light, or arming the alarm. What the button does in Protect does not change: if both do something, both happen. A press in HomeKit needs no Face ID or passcode, so think twice before letting a button disarm the alarm or open a door. Turn these accessories off with `exposeButtons`.
 
 Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Contact, motion, glass break, leak, smoke and CO services also report tampering, low battery and, when the sensor is offline, a **Fault**. Temperature, humidity and light services only show whether the sensor is online.
 
@@ -401,7 +404,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
 - The panic button and the siren test have not been validated on real hardware yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
-- Presses of a key fob or of an Action Button cannot trigger a HomeKit automation directly: use the resulting alarm state instead.
+- Action Button and key fob: the official API may not say whether a press was single, double or long. In that case every press counts as a single one, even though the Home app offers all three.
 - There is no keypad support: the official API does not expose keypads.
 
 ## Security
