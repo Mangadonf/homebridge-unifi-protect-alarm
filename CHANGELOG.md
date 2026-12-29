@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.10 (2026-12-29)
+Documentation only, no change in behaviour:
+- README: **Certified by Homebridge** badge. It shows the result of the latest automatic Homebridge check.
+
 ## 0.6.9 (2026-12-29)
 Documentation only, no change in behaviour:
 - README: SuperLink door (Entry) and Environmental sensors are now validated on real hardware, behind a SuperLink gateway. The SuperLink table says what has been tested and what has not.
