@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.13 (2026-12-29)
+A wrong setting no longer stops Homebridge (found in the Homebridge plugin review):
+- `host`: a typing mistake such as `192.168.1.300`, or a port above 65535, made Homebridge stop at every start. The plugin now reports it in the log and stays disabled until the setting is corrected.
+- `apiKey`: the same happened with a line break or a character that cannot be sent, for example after a bad copy and paste.
+- A connection that cannot be opened, or an unexpected message from the console, is now logged instead of stopping Homebridge.
+- `refreshInterval` is limited to 86400 s (one day) and `momentaryResetSeconds` to 3600 s. A much larger value made the timer run without a pause.
+
 ## 0.6.12 (2026-12-29)
 Incomplete answers from the console, for example while it restarts:
 - An accessory is no longer removed because its device is missing from one device list. It is kept, shown as offline, and removed once the device has been missing for an hour. Before, one valid but incomplete list removed accessories, with their rooms and automations. A device removed in Protect still disappears right away, and so do accessories hidden in the settings, at the next restart.
