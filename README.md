@@ -314,7 +314,7 @@ Adopt the SuperLink gateway and its devices in UniFi Protect first. They then ap
 
 | Device | HomeKit services | Tested on real hardware |
 |---|---|---|
-| Entry Sensor (door, window, garage mount) | Contact sensor, battery, tamper | **Yes**, on a door |
+| Entry Sensor (door, window, garage mount) | Contact sensor, battery, tamper | **Yes**, on a door and a window |
 | Motion Sensor | Motion sensor (+ temperature, humidity, light when reported) | Not yet |
 | Glass Break | Glass break detection (momentary, shown as a motion sensor) | Not yet |
 | Environmental / Leak | Temperature, humidity and light; leak sensor on a leak mount or when a leak probe is enabled | **Yes** (Environmental sensor, with leak detection) |
