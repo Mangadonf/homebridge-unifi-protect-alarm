@@ -109,6 +109,8 @@ test('offline sensor reports StatusActive false', () => {
 
 const alarm = (alarmType, end = null) => ({ type: 'sensorAlarm', device: 'smoke1', start: 1, end, metadata: { alarmType: { text: alarmType } } });
 
+const danger = (id, end = null, alarmType = 'smoke') => ({ ...alarm(alarmType, end), id });
+
 test('smoke and CO alarms follow sensorAlarm start and end', () => {
   const { acc, h } = make(SensorAccessory, P.smokeSensor());
   assert.deepEqual(acc.serviceKeys(), ['Battery/', 'CarbonMonoxideSensor/', 'SmokeSensor/']);
@@ -123,22 +125,144 @@ test('smoke and CO alarms follow sensorAlarm start and end', () => {
   h.onEvent(alarm('CO', 2));
   assert.equal(smoke.get(C.SmokeDetected), C.SmokeDetected.SMOKE_NOT_DETECTED);
   assert.equal(co.get(C.CarbonMonoxideDetected), C.CarbonMonoxideDetected.CO_LEVELS_NORMAL);
-  assert.equal(h.alarmTimers.size, 0);
 });
 
-test('smoke alarm without an end event clears after 15 minutes', () => {
+const HOUR = 60 * 60_000;
+const withTimers = (fn) => () => {
   mock.timers.enable({ apis: ['setTimeout'] });
+  const real = performance.now;
+  let offset = 0;
+  performance.now = () => real.call(performance) + offset;
+  const tick = (ms) => { offset += ms; mock.timers.tick(ms); };
   try {
-    const { acc, h } = make(SensorAccessory, P.smokeSensor());
-    h.onEvent(alarm('smoke'));
-    mock.timers.tick(15 * 60_000 - 1);
-    assert.equal(acc.getService(S.SmokeSensor).get(C.SmokeDetected), C.SmokeDetected.SMOKE_DETECTED);
-    mock.timers.tick(1);
-    assert.equal(acc.getService(S.SmokeSensor).get(C.SmokeDetected), C.SmokeDetected.SMOKE_NOT_DETECTED);
+    const { acc, h, platform } = make(SensorAccessory, P.smokeSensor());
+    fn({ h, tick, platform, shown: () => acc.getService(S.SmokeSensor).get(C.SmokeDetected) === C.SmokeDetected.SMOKE_DETECTED });
   } finally {
+    performance.now = real;
     mock.timers.reset();
   }
+};
+
+test('a smoke alarm never clears because of time alone', withTimers(({ h, tick, shown }) => {
+  h.onEvent(danger('e1'));
+  h.update({ stats: {} }); // an update without news of the alarm
+  tick(24 * HOUR);
+  h.update({ alarmTriggeredAt: null }); // never reported by this sensor: says nothing
+  assert.equal(shown(), true);
+  h.onEvent(danger('e1', 2));
+  assert.equal(shown(), false);
+}));
+
+test('two overlapping smoke events: the alarm lasts until both have ended', withTimers(({ h, shown }) => {
+  h.onEvent(danger('e1'));
+  h.onEvent(danger('e2'));
+  h.onEvent(danger('e1', 2));
+  h.onEvent(danger('e1', 2));
+  assert.equal(shown(), true);
+  h.onEvent(danger('e2', 3));
+  assert.equal(shown(), false);
+}));
+
+test('alarmTriggeredAt back to null ends the alarm, but not in the first seconds', withTimers(({ h, tick, shown }) => {
+  h.onEvent(danger('e1'));
+  h.update({ alarmTriggeredAt: 1 });
+  h.update({ alarmTriggeredAt: null }); // a list requested before the alarm
+  assert.equal(shown(), true);
+  tick(31_000);
+  h.update({ alarmTriggeredAt: null });
+  assert.equal(shown(), false);
+  h.onEvent(danger('e1', 2)); // its end event, late: no new alarm
+  assert.equal(shown(), false);
+}));
+
+test('a smoke alarm already over when it arrives shows for a moment', withTimers(({ h, tick, shown }) => {
+  h.onEvent(danger('e1', 2));
+  assert.equal(shown(), true);
+  tick(30_000);
+  assert.equal(shown(), false);
+  h.onEvent(danger('e1', 2));
+  assert.equal(shown(), false);
+  h.onEvent(danger('e2', 3));
+  h.onEvent(danger('e3')); // a lasting alarm during that moment
+  tick(30_000);
+  assert.equal(shown(), true);
+}));
+
+test('a new alarm reported by the sensor only (event lost) shows as smoke', withTimers(({ h, tick, shown }) => {
+  const { h: old } = make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: 1 })); // read at startup: may be old
+  old.update({ alarmTriggeredAt: 1 });
+  tick(5000);
+  assert.equal(old.smoke, false);
+  h.update({ alarmTriggeredAt: 6 });
+  h.onEvent(danger('e1', null, 'CO')); // the event says which alarm
+  tick(5000);
+  assert.deepEqual([h.smoke, h.co], [false, true]);
+  h.onEvent(danger('e1', 7, 'CO'));
+  h.update({ alarmTriggeredAt: null });
+  h.update({ alarmTriggeredAt: 8 });
+  tick(5000);
+  assert.deepEqual([h.smoke, h.co], [true, false]);
+  tick(31_000);
+  h.update({ alarmTriggeredAt: null });
+  assert.equal(shown(), false);
+}));
+
+test('an alarm going on survives a restart of Homebridge, and its end still clears it', () => {
+  const restart = (acc, triggeredAt) => {
+    const platform = fakePlatform();
+    platform.events = new Map();
+    // The cache of Homebridge is JSON.
+    acc.context = JSON.parse(JSON.stringify(acc.context));
+    return { platform, h: new SensorAccessory(platform, acc, P.smokeSensor({ alarmTriggeredAt: triggeredAt })) };
+  };
+  const first = make(SensorAccessory, P.smokeSensor());
+  first.h.onEvent(danger('e1', null, 'CO'));
+  first.h.update({ alarmTriggeredAt: 6 });
+  const { platform, h } = restart(first.acc, 6);
+  assert.deepEqual([h.smoke, h.co], [false, true]);
+  assert.equal(platform.events.get('e1').device, 'smoke1');
+  h.onEvent(danger('e1', 9, 'CO'));
+  assert.equal(h.co, false);
+  // Over, but the sensor keeps the time of the alarm: not shown again.
+  assert.deepEqual([restart(first.acc, 6).h.smoke, restart(first.acc, 6).h.co], [false, false]);
+  // A new alarm while Homebridge was stopped.
+  const later = restart(first.acc, 20).h;
+  assert.equal(later.smoke, true);
+  // Over while Homebridge was stopped.
+  assert.equal(restart(first.acc, null).h.smoke, false);
 });
+
+test('first start with a detector: only a recent alarm time counts', () => {
+  assert.equal(make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: 1 })).h.smoke, false);
+  assert.equal(make(SensorAccessory, P.smokeSensor({ alarmTriggeredAt: Date.now() - 60_000 })).h.smoke, true);
+  assert.equal(make(SensorAccessory, P.smokeSensor()).h.smoke, false);
+});
+
+test('alarm types: letter case does not matter, unknown ones are logged', () => {
+  const { h, platform } = make(SensorAccessory, P.smokeSensor());
+  h.onEvent(danger('e1', null, 'Smoke'));
+  h.onEvent(danger('e2', null, 'co'));
+  assert.deepEqual([h.smoke, h.co], [true, true]);
+  h.onEvent(danger('e3', null, 'heat\n'));
+  assert.ok(platform.logs.some(([l, m]) => l === 'warn' && m.includes('unknown alarm type "heat?"')));
+});
+
+test('after a cut of the event stream, an alarm lasts while the sensor reports it, else an hour', withTimers(({ h, tick, shown }) => {
+  h.eventsInterrupted(); // no alarm: nothing to do
+  h.onEvent(danger('e1'));
+  h.update({ alarmTriggeredAt: 1 });
+  h.eventsInterrupted();
+  tick(3 * HOUR);
+  assert.equal(shown(), true);
+  h.update({ alarmTriggeredAt: null });
+  assert.equal(shown(), false);
+  h.onEvent(danger('e2'));
+  h.eventsInterrupted();
+  tick(HOUR - 1);
+  assert.equal(shown(), true);
+  tick(1);
+  assert.equal(shown(), false);
+}));
 
 test('smoke detector faults show as StatusFault', () => {
   const { acc, h } = make(SensorAccessory, P.smokeSensor());
@@ -149,6 +273,11 @@ test('smoke detector faults show as StatusFault', () => {
   assert.equal(acc.getService(S.CarbonMonoxideSensor).get(C.StatusFault), C.StatusFault.GENERAL_FAULT);
   h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 1, end: 2 });
   assert.equal(acc.getService(S.SmokeSensor).get(C.StatusFault), C.StatusFault.NO_FAULT);
+  // End of life and fault are separate.
+  h.onEvent({ type: 'sensorSmokeEndOfLife', device: 'smoke1', start: 3 });
+  h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 3 });
+  h.onEvent({ type: 'sensorSmokeFault', device: 'smoke1', start: 3, end: 4 });
+  assert.equal(acc.getService(S.SmokeSensor).get(C.StatusFault), C.StatusFault.GENERAL_FAULT);
 });
 
 test('glass break is momentary', () => {

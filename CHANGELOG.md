@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 (2026-12-29)
+Smoke and CO alarms, following the official Protect 7.4 API description. Not yet tested with a real detector:
+- An alarm now shows in Home until Protect says that it is over. Before, it went back to normal after 15 minutes, even when the smoke was still there.
+- The state of the sensor (`alarmTriggeredAt`) also ends the alarm, in case the end event was lost. After a cut of the connection, an alarm that the sensor never reported clears after an hour.
+- When two alarms overlap on the same detector, Home shows the alarm until both are over.
+- An alarm that starts while the connection is cut is now shown as smoke once the sensor reports it.
+- An alarm that is going on when Homebridge starts is now shown, as smoke if it began while Homebridge was stopped.
+- The end of a detector fault no longer hides its end of life, and the other way round. An unknown alarm type is written to the log.
+- An alarm that is already over when the plugin hears of it now shows for a moment (`momentaryResetSeconds`). Before, it was not shown at all.
+
+README: the **Certified by Homebridge** badge now comes first.
+
+README and Support tab: leak detection with the Environmental sensor is now validated on real hardware.
+
 ## 0.6.13 (2026-12-29)
 A wrong setting no longer stops Homebridge (found in the Homebridge plugin review):
 - `host`: a typing mistake such as `192.168.1.300`, or a port above 65535, made Homebridge stop at every start. The plugin now reports it in the log and stays disabled until the setting is corrected.
