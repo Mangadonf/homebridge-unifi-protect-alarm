@@ -50,7 +50,6 @@
       "exposeEnvironment": { "title": "Temperature / humidity / light", "type": "boolean", "default": true },
       "exposeSirens": { "title": "Sirens (switch)", "type": "boolean", "default": true },
       "sirenSwitchCanStop": { "title": "Allow stopping a siren from its switch", "type": "boolean", "default": false, "description": "Off by default. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), so anyone who can talk to Siri at home could silence the alarm. Stop it by disarming the alarm (which asks for authentication) or in the Protect app." },
-      "exposeButtons": { "title": "Action Button and key fobs (programmable switches)", "type": "boolean", "default": true },
       "exposeRelays": { "title": "SuperLink relays (outputs = switches, inputs = contact sensors)", "type": "boolean", "default": true },
       "relayOutputsControl": { "title": "Allow switching relay outputs from HomeKit", "type": "boolean", "default": false, "description": "Off by default: relay outputs are shown read-only. A switch needs no Face ID, Touch ID or unlock (HomePod, locked iPhone, Siri), and a relay may drive a gate, a door strike or a siren.", "condition": { "functionBody": "return model.exposeRelays !== false;" } },
       "exposeAlarmHubZones": { "title": "Alarm Hub wired zones", "type": "boolean", "default": true },
@@ -78,7 +77,7 @@
       "unmappedProfileMode", "triggerOnEntryDelay"
     ] },
     { "type": "fieldset", "title": "SuperLink accessories", "expandable": true, "items": [
-      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "sirenSwitchCanStop", "exposeRelays", "relayOutputsControl", "exposeAlarmHubZones", "exposeButtons", "momentaryResetSeconds",
+      "exposeSensors", "exposeEnvironment", "exposeSirens", "sirenDuration", "sirenSwitchCanStop", "exposeRelays", "relayOutputsControl", "exposeAlarmHubZones", "momentaryResetSeconds",
       { "key": "excludeDevices", "type": "array", "items": [ "excludeDevices[]" ] }
     ] },
     { "type": "fieldset", "title": "Device health", "expandable": true, "items": ["deviceHealth", "offlineDeviceFault"] },

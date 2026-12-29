@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.7.0 (2026-12-29)
-- **Action Button (USL-Button) and key fobs** (`exposeButtons`, on by default): each button is a programmable switch in Home, so a press can start a scene or an automation. What the button does in Protect does not change. Keypads are not exposed.
+## 0.6.11 (2026-12-29)
+Documentation only, no change in behaviour:
 - README and Support tab: the SuperLink siren is now validated on real hardware.
+- README and Support tab: the Action Button (USL-Button) and the key fob act in Protect. Their presses are not available in Home.
 
 ## 0.6.10 (2026-12-29)
 Documentation only, no change in behaviour:

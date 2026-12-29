@@ -83,7 +83,7 @@ test('a 404 for one family keeps the devices of that family, cached or live', as
   platform.client = { listDevices: async () => [], unavailableFamilies: new Set(['sensor', 'fob']) };
   await platform.syncDevices();
   assert.deepEqual(removed.sort(), ['oldSiren', `panic:${HOST}`, 'siren1']);
-  // Accessories without a family date from 0.6.7 or older, before buttons were exposed: a console without fobs does not block their cleanup.
+  // Fobs are never exposed: a console without them does not block the cleanup.
   platform.client = { listDevices: async () => [], unavailableFamilies: new Set(['fob']) };
   await platform.syncDevices();
   assert.deepEqual(removed.sort(), ['oldSensor', 'oldSiren', `panic:${HOST}`, 'sensor1', 'siren1', 'unknownFamily']);
