@@ -67,7 +67,7 @@ The plugin talks **only to your own console**, using the **official UniFi Protec
 | **Home / Away / Night / Off** | one arm profile per mode (auto-detected by name, or mapped explicitly) |
 | **Arming…** | exit delay running (profile state `arming`) |
 | **Triggered**, with critical notification | intrusion confirmed (`breached`), optionally as soon as the entry delay starts (`breaching`) |
-| Mode changes made elsewhere (key fob, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
+| Mode changes made elsewhere (key fob, Action Button, schedule, Protect app, web UI) | reflected in Home in about a second (websocket) |
 | **No Response** | the alarm state has not been read yet, for example when Homebridge starts while the console is offline |
 | **Fault** status | console unreachable; optionally, a device offline (`offlineDeviceFault`) |
 | **Tampered** status | any sensor or Alarm Hub reports tampering |
@@ -323,6 +323,7 @@ Adopt the SuperLink gateway and its devices in UniFi Protect first. They then ap
 | Relay | Outputs as switches (read-only unless `relayOutputsControl`), inputs as contact sensors | Not yet |
 | Alarm Hub | Each wired zone as a contact, motion or smoke sensor, depending on its type | Not yet |
 | Key Fob | No accessory: it drives the alarm, and the result shows on the security system | Not yet |
+| Action Button (USL-Button) | Presses are not available in Home. Choose what the button does in Protect (arm, disarm, siren, relay…): when it arms or disarms, the result shows on the security system | Not yet |
 
 Services follow the settings in Protect: changing a sensor's mount type (for example from door to leak) or turning motion detection off updates its services in Home, without a restart. Contact, motion, glass break, leak, smoke and CO services also report tampering, low battery and, when the sensor is offline, a **Fault**. Temperature, humidity and light services only show whether the sensor is online.
 
@@ -400,6 +401,7 @@ Cameras are **not** exposed by this plugin: use [homebridge-unifi-protect](https
 - A smoke detector always gets a CO service: the API does not say whether a given detector measures CO.
 - Detector faults are cleared when Protect ends the fault event; if it never does, the fault stays until Homebridge restarts.
 - The panic button and the siren test have not been validated on real sirens yet, and the Alarm Manager webhook trigger has not been tested from this plugin.
+- Presses of a key fob or of an Action Button cannot trigger a HomeKit automation directly: use the resulting alarm state instead.
 - There is no keypad support: the official API does not expose keypads.
 
 ## Security
