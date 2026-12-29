@@ -91,3 +91,15 @@ test('decodeUpdatePacket: a deflated frame larger than 16 MB is refused', () => 
   header.writeUInt32BE(bomb.length, 4);
   require('node:assert/strict').throws(() => decode(Buffer.concat([header, bomb])), RangeError);
 });
+
+test('an answer cut in the middle is an error: the request does not wait forever', async (t) => {
+  const { request } = require('../lib/protect/http');
+  const srv = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-length': 1000 });
+    res.write('[');
+    setTimeout(() => res.socket.destroy(), 20);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  t.after(() => srv.close());
+  await assert.rejects(request({ method: 'GET', url: `http://127.0.0.1:${srv.address().port}/` }), { code: 'ECONNRESET' });
+});

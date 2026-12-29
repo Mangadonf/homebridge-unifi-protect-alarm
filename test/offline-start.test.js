@@ -11,6 +11,7 @@ const { ProtectClient } = require('../lib/protect/client');
 const { hap, Service: S, Characteristic: C, FakeAccessory, HapStatusError, quietLog } = require('./helpers/fake-hap');
 const P = require('./helpers/payloads');
 
+const HOUR = 60 * 60_000;
 const HOST = '192.0.2.1';
 const fx = (f) => fs.readFileSync(path.join(__dirname, 'fixtures', f));
 const PIN = new crypto.X509Certificate(fx('a.crt')).fingerprint256;
@@ -68,6 +69,9 @@ test('a failed device list removes nothing; the next good answer removes what is
   assert.deepEqual(removed, []);
   answer = async () => [P.entrySensor()];
   await platform.syncDevices();
+  assert.deepEqual(removed, []);
+  platform.clock = () => performance.now() + HOUR;
+  await platform.syncDevices();
   assert.deepEqual(removed, ['gone']);
   assert.ok(platform.handlers.has('sensor1'));
 });
@@ -82,11 +86,70 @@ test('a 404 for one family keeps the devices of that family, cached or live', as
   restore(`panic:${HOST}`);
   platform.client = { listDevices: async () => [], unavailableFamilies: new Set(['sensor', 'fob']) };
   await platform.syncDevices();
+  platform.clock = () => performance.now() + HOUR;
+  await platform.syncDevices();
   assert.deepEqual(removed.sort(), ['oldSiren', `panic:${HOST}`, 'siren1']);
   // Fobs are never exposed: a console without them does not block the cleanup.
   platform.client = { listDevices: async () => [], unavailableFamilies: new Set(['fob']) };
   await platform.syncDevices();
+  platform.clock = () => performance.now() + 2 * HOUR;
+  await platform.syncDevices();
   assert.deepEqual(removed.sort(), ['oldSensor', 'oldSiren', `panic:${HOST}`, 'sensor1', 'siren1', 'unknownFamily']);
+});
+
+test('a device missing from valid answers is kept, shown as offline, and removed after an hour only', async () => {
+  const { platform, removed, logs } = makePlatform();
+  let list = [P.entrySensor(), P.siren()];
+  let now = 0;
+  platform.clock = () => now;
+  platform.client = { listDevices: async () => list };
+  await platform.syncDevices();
+  const sensor = platform.handlers.get('sensor1');
+  const contact = sensor.accessory.getService(S.ContactSensor);
+  list = [];
+  await platform.syncDevices();
+  now = HOUR - 1;
+  await platform.syncDevices();
+  assert.deepEqual(removed, []);
+  assert.equal(contact.get(C.StatusActive), false);
+  assert.equal(logs.filter(([l, m]) => l === 'warn' && /missing from the console/.test(m)).length, 2, 'logged once each');
+  // Back, even without a state: online again, and the hour starts over.
+  const { state: _state, ...stateless } = P.entrySensor();
+  list = [stateless];
+  await platform.syncDevices();
+  assert.equal(platform.handlers.get('sensor1'), sensor);
+  assert.equal(contact.get(C.StatusActive), true);
+  list = [];
+  now = HOUR;
+  await platform.syncDevices();
+  assert.deepEqual(removed, ['siren1']);
+  now = 2 * HOUR;
+  await platform.syncDevices();
+  assert.deepEqual(removed, ['siren1', 'sensor1']);
+});
+
+test('a device hidden by the settings is removed at once', async () => {
+  const { platform, removed, restore } = makePlatform({ exposeSirens: false });
+  restore('siren1', { modelKey: 'siren' });
+  platform.client = { listDevices: async () => [P.siren()] };
+  await platform.syncDevices();
+  assert.deepEqual(removed, ['siren1']);
+});
+
+test('an empty list of arm profiles is a failed read: the alarm never shows "Off" because of it', async () => {
+  const { AlarmController } = require('../lib/alarm-controller');
+  const { EventEmitter } = require('node:events');
+  let list = [];
+  const backend = Object.assign(new EventEmitter(), { listProfiles: async () => list, start() {}, stop() {} });
+  const c = new AlarmController(backend, { mapping: {}, unmappedMode: 'away', triggerOnEntryDelay: false, log: quietLog([]) });
+  await c.refresh();
+  assert.equal(c.state.known, false);
+  list = ARMED;
+  await c.refresh();
+  list = [];
+  await c.refresh();
+  assert.deepEqual([c.state.known, c.state.current, c.state.fault, c.allProfiles.length], [true, 1, true, 2]);
+  c.stop();
 });
 
 test('an answer that is not a list is an error, not an empty list', async () => {
